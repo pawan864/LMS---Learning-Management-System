@@ -1,0 +1,265 @@
+@import './fonts.css';
+@import './tailwind.css';
+@import './theme.css';
+
+html,
+body {
+  overscroll-behavior: none;
+  overflow-x: clip;
+  max-width: 100%;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* LoginPage animations: horizontal glide, 3D card settle, rotating rings & light beam */
+@keyframes loginGlideRight {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes loginGlideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes loginCardTiltIn {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(7deg) translateY(22px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0) scale(1);
+  }
+}
+
+@keyframes loginRingSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loginBeamSweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+/* RegisterPage animations: spring pop, blur-to-focus rise, morphing blobs, rising sparks & sheen */
+@keyframes registerBlurRise {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+@keyframes registerSpringPop {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes registerCardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(30px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes registerBlobMorph {
+  0%, 100% {
+    border-radius: 42% 58% 63% 37% / 45% 42% 58% 55%;
+    transform: translate(0px, 0px) rotate(0deg) scale(1);
+  }
+  50% {
+    border-radius: 58% 42% 38% 62% / 55% 60% 40% 45%;
+    transform: translate(16px, -14px) rotate(25deg) scale(1.08);
+  }
+}
+
+@keyframes registerSparkRise {
+  0% {
+    transform: translateY(20px) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-140px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes registerSheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  45%, 100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+@keyframes authAccentFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.login-glide-right {
+  animation: loginGlideRight 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.login-glide-left {
+  animation: loginGlideLeft 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.login-card-tilt {
+  animation: loginCardTiltIn 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.login-ring-spin {
+  animation: loginRingSpin 28s linear infinite;
+}
+
+.login-ring-spin-reverse {
+  animation: loginRingSpin 36s linear infinite reverse;
+}
+
+.login-beam-sweep {
+  animation: loginBeamSweep 6.5s ease-in-out infinite;
+}
+
+.register-blur-rise {
+  animation: registerBlurRise 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.register-spring-pop {
+  animation: registerSpringPop 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.register-card-slide {
+  animation: registerCardSlideIn 580ms cubic-bezier(0.34, 1.35, 0.64, 1) both;
+}
+
+.register-blob-morph {
+  animation: registerBlobMorph 10s ease-in-out infinite;
+}
+
+.register-spark {
+  animation: registerSparkRise 5.5s ease-in infinite;
+}
+
+.register-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  animation: registerSheen 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.auth-accent-bar {
+  background-size: 200% 100%;
+  animation: authAccentFlow 4s ease infinite;
+}
+
+@keyframes navbarEnterLeftToRight {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.navbar-enter-left {
+  animation: navbarEnterLeftToRight 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-enter-left,
+  .login-glide-right,
+  .login-glide-left,
+  .login-card-tilt,
+  .login-ring-spin,
+  .login-ring-spin-reverse,
+  .login-beam-sweep,
+  .register-blur-rise,
+  .register-spring-pop,
+  .register-card-slide,
+  .register-blob-morph,
+  .register-spark,
+  .register-sheen::after,
+  .auth-accent-bar {
+    animation: none !important;
+  }
+}
