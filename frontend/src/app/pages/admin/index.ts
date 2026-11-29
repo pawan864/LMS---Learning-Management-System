@@ -13,7 +13,7 @@ export { ALiveClassManagement } from "./ALiveClassManagement";
 export { AAssignmentManagement } from "./AAssignmentManagement";
 export { AAssessmentManagement } from "./AAssessmentManagement";
 export { AExamsResults } from "./AExamsResults";
-export { ACertificateManagement } from "./ACertificateManagement";
+export { ACertificateManagement } from "./ACertificatemanagement";
 export { AAnnouncements } from "./AAnnouncements";
 export { ACommunicationManagement } from "./ACommunicationManagement";
 export { AGrievance } from "./Agrievance";

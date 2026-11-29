@@ -1,5 +1,5 @@
 import { Router } from "express";
-import ClassSlot from "../models/ClassSlot.js";
+import ClassSlot from "../models/Classslot.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export default function timetableRoutes(io) {

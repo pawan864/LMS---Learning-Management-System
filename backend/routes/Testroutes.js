@@ -1,6 +1,6 @@
 import { Router } from "express";
 import Test from "../models/Test.js";
-import TestResult from "../models/TestResult.js";
+import TestResult from "../models/Testresult.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export default function testRoutes(io) {

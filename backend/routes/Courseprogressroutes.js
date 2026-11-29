@@ -1,6 +1,6 @@
 import { Router } from "express";
-import CourseProgress from "../models/CourseProgress.js";
-import StudyHour from "../models/StudyHour.js";
+import CourseProgress from "../models/Courseprogress.js";
+import StudyHour from "../models/Studyhour.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export default function courseProgressRoutes(io) {

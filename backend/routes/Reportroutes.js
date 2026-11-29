@@ -1,5 +1,5 @@
 import { Router } from "express";
-import ReportRecord from "../models/ReportRecord.js";
+import ReportRecord from "../models/Reportrecord.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export default function reportRoutes(io) {

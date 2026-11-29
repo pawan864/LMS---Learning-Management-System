@@ -1,5 +1,5 @@
 import { Router } from "express";
-import ExamResult from "../models/ExamResult.js";
+import ExamResult from "../models/Examresult.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export default function examResultRoutes(io) {

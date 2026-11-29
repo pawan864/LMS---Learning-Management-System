@@ -1,5 +1,5 @@
 import { Router } from "express";
-import PortalSetting from "../models/PortalSetting.js";
+import PortalSetting from "../models/Portalsetting.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 const router = Router();

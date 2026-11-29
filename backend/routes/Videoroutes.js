@@ -1,5 +1,5 @@
 import { Router } from "express";
-import RecordedVideo from "../models/RecordedVideo.js";
+import RecordedVideo from "../models/Recordedvideo.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export default function videoRoutes(io) {

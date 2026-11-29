@@ -1,6 +1,6 @@
 import { Router } from "express";
-import EnrollmentRequest from "../models/EnrollmentRequest.js";
-import BatchTransfer from "../models/BatchTransfer.js";
+import EnrollmentRequest from "../models/Enrollmentrequest.js";
+import BatchTransfer from "../models/Batchtransfer.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export default function enrollmentRoutes(io) {

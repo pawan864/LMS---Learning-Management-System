@@ -1,6 +1,6 @@
 import { Router } from "express";
 import Assignment from "../models/Assignment.js";
-import AssignmentSubmission from "../models/AssignmentSubmission.js";
+import AssignmentSubmission from "../models/Assignmentsubmission.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export default function studentAssignmentRoutes(io) {

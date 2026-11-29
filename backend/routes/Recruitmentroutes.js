@@ -1,5 +1,5 @@
 import { Router } from "express";
-import JobOpening from "../models/JobOpening.js";
+import JobOpening from "../models/Jobopening.js";
 import Applicant from "../models/Applicant.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import ServiceHealth from "../models/ServiceHealth.js";
+import ServiceHealth from "../models/Servicehealth.js";
 import Backup from "../models/Backup.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 

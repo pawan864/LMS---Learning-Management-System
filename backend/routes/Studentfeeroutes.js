@@ -1,5 +1,5 @@
 import { Router } from "express";
-import StudentFeePayment from "../models/StudentFeePayment.js";
+import StudentFeePayment from "../models/Studentfeepayment.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export default function studentFeeRoutes(io) {

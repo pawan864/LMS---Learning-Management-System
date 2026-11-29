@@ -34,7 +34,7 @@ export default function assignmentRoutes(io) {
 
   router.get("/submissions", requireRole("faculty", "admin"), async (req, res) => {
     try {
-      const { default: AssignmentSubmission } = await import("../models/AssignmentSubmission.js");
+      const { default: AssignmentSubmission } = await import("../models/Assignmentsubmission.js");
       const { default: User } = await import("../models/User.js");
       const submissions = await AssignmentSubmission.find().populate("assignmentId").sort({ createdAt: -1 });
       
@@ -58,7 +58,7 @@ export default function assignmentRoutes(io) {
 
   router.put("/submissions/:id/grade", requireRole("faculty", "admin"), async (req, res) => {
     try {
-      const { default: AssignmentSubmission } = await import("../models/AssignmentSubmission.js");
+      const { default: AssignmentSubmission } = await import("../models/Assignmentsubmission.js");
       const sub = await AssignmentSubmission.findByIdAndUpdate(req.params.id, { 
         marks: req.body.grade, 
         feedback: req.body.feedback,

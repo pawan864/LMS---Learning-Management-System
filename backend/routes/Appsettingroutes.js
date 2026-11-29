@@ -1,5 +1,5 @@
 import { Router } from "express";
-import AppSetting from "../models/AppSetting.js";
+import AppSetting from "../models/Appsetting.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 const router = Router();

@@ -1,15 +1,15 @@
 import { Router } from "express";
 import User from "../models/User.js";
 import Batch from "../models/Batch.js";
-import SystemAlert from "../models/SystemAlert.js";
+import SystemAlert from "../models/Systemalert.js";
 import RevenueRecord from "../models/RevenueRecord.js";
 import EnrollmentRecord from "../models/EnrollmentRecord.js";
 import ExamCategoryStat from "../models/ExamCategoryStat.js";
 import Attendance from "../models/Attendance.js";
-import Testresult from "../models/TestResult.js";
+import Testresult from "../models/Testresult.js";
 import Assignment from "../models/Assignment.js";
-import Livesession from "../models/LiveSession.js";
-import Assignmentsubmission from "../models/AssignmentSubmission.js";
+import Livesession from "../models/Livesession.js";
+import Assignmentsubmission from "../models/Assignmentsubmission.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export default function dashboardRoutes(io) {

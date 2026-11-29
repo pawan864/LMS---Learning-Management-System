@@ -1,5 +1,5 @@
 import { Router } from "express";
-import GrievanceTicket from "../models/GrievanceTicket.js";
+import GrievanceTicket from "../models/Grievanceticket.js";
 import AuditLog from "../models/AuditLog.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 

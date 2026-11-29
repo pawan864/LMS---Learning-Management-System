@@ -1,5 +1,5 @@
 import { Router } from "express";
-import LiveSession from "../models/LiveSession.js";
+import LiveSession from "../models/Livesession.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
 export default function liveSessionRoutes(io) {

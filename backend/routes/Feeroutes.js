@@ -1,5 +1,5 @@
 import { Router } from "express";
-import FeeRecord from "../models/FeeRecord.js";
+import FeeRecord from "../models/Feerecord.js";
 import AuditLog from "../models/AuditLog.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 
