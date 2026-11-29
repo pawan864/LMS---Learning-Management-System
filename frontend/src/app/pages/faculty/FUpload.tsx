@@ -95,10 +95,12 @@ export function FUpload() {
       formData.append("date", formatDate());
       formData.append("size", formatSize(selectedFile.size));
 
-      const res = await fetch("http://localhost:5000/api/uploads", {
+      const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
+      const token = localStorage.getItem("gcw_token") || sessionStorage.getItem("gcw_token");
+      const res = await fetch(`${apiBase}/api/uploads`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("gcw_token")}`,
+          Authorization: `Bearer ${token}`,
         },
         body: formData,
       });
@@ -119,9 +121,11 @@ export function FUpload() {
 
   async function handleDelete(id: string) {
     try {
-      await fetch(`http://localhost:5000/api/uploads/${id}`, {
+      const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
+      const token = localStorage.getItem("gcw_token") || sessionStorage.getItem("gcw_token");
+      await fetch(`${apiBase}/api/uploads/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${localStorage.getItem("gcw_token")}` }
+        headers: { Authorization: `Bearer ${token}` }
       });
       reload();
     } catch (err) {
@@ -285,7 +289,10 @@ export function FUpload() {
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <button
-                onClick={() => window.open(f.fileUrl ? "http://localhost:5000" + f.fileUrl : "#", "_blank")}
+                onClick={() => {
+                  const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
+                  window.open(f.fileUrl ? `${apiBase}${f.fileUrl}` : "#", "_blank");
+                }}
                 title="View"
                 className="flex items-center gap-1 text-[11px] font-medium transition-all duration-200 cursor-pointer hover:opacity-70 hover:scale-105 active:scale-95"
                 style={{ color: "#1D4ED8" }}
