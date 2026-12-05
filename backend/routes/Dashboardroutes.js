@@ -7,10 +7,27 @@ import EnrollmentRecord from "../models/EnrollmentRecord.js";
 import ExamCategoryStat from "../models/ExamCategoryStat.js";
 import Attendance from "../models/Attendance.js";
 import Testresult from "../models/Testresult.js";
+import Examresult from "../models/Examresult.js";
 import Assignment from "../models/Assignment.js";
 import Livesession from "../models/Livesession.js";
 import Assignmentsubmission from "../models/Assignmentsubmission.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
+
+function parsePercentValue(raw) {
+  if (raw == null) return null;
+  const s = String(raw).trim();
+  if (!s) return null;
+  const fracMatch = s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+  if (fracMatch) {
+    const num = Number(fracMatch[1]);
+    const den = Number(fracMatch[2]);
+    if (den > 0) return Math.round((num / den) * 100);
+  }
+  const numMatch = s.match(/(\d+(?:\.\d+)?)/);
+  if (!numMatch) return null;
+  const val = Number(numMatch[1]);
+  return Number.isFinite(val) ? Math.round(Math.min(100, Math.max(0, val))) : null;
+}
 
 export default function dashboardRoutes(io) {
   const router = Router();
@@ -75,18 +92,139 @@ export default function dashboardRoutes(io) {
     try {
       const email = req.user.email;
       const facultyIdentifiers = [email, req.user.name].filter(Boolean);
-      
-      const totalStudents = await User.countDocuments({ role: "student" });
-      const classesToday = await Livesession.countDocuments({ faculty: { $in: facultyIdentifiers }, status: { $in: ["Scheduled", "Live"] } });
-      const pendingGrades = await Assignmentsubmission.countDocuments({ grade: null });
-      
+
       const { default: Doubt } = await import("../models/Doubt.js");
       const { default: Announcement } = await import("../models/Announcement.js");
-      const openDoubts = await Doubt.countDocuments({ status: "pending" });
-      const doubtsList = await Doubt.find({ status: "pending" }).sort({ createdAt: -1 }).limit(5);
-      const classesList = await Livesession.find({ faculty: { $in: facultyIdentifiers }, status: { $in: ["Scheduled", "Live"] } }).sort({ createdAt: 1 }).limit(5);
 
-      const announcements = await Announcement.find({ audience: { $in: ["Faculty", "All"] } }).sort({ createdAt: -1 }).limit(3);
+      const [
+        facultyUser,
+        totalStudents,
+        classesToday,
+        pendingGrades,
+        openDoubts,
+        doubtsList,
+        classesList,
+        announcements,
+        allBatches,
+        allStudents,
+        examResults,
+        testResults,
+        attendanceLogs,
+      ] = await Promise.all([
+        User.findById(req.user.id),
+        User.countDocuments({ role: "student" }),
+        Livesession.countDocuments({ faculty: { $in: facultyIdentifiers }, status: { $in: ["Scheduled", "Live"] } }),
+        Assignmentsubmission.countDocuments({ grade: null }),
+        Doubt.countDocuments({ status: "pending" }),
+        Doubt.find({ status: "pending" }).sort({ createdAt: -1 }).limit(5),
+        Livesession.find({ faculty: { $in: facultyIdentifiers }, status: { $in: ["Scheduled", "Live"] } }).sort({ createdAt: 1 }).limit(5),
+        Announcement.find({ audience: { $in: ["Faculty", "All"] } }).sort({ createdAt: -1 }).limit(3),
+        Batch.find().sort({ createdAt: -1 }),
+        User.find({ role: "student" }, "email batch"),
+        Examresult.find().sort({ createdAt: -1 }),
+        Testresult.find().sort({ createdAt: -1 }),
+        Attendance.find().sort({ createdAt: -1 }),
+      ]);
+
+      // Map studentEmail -> batch and count students per batch
+      const studentBatchByEmail = new Map();
+      const studentCountByBatch = new Map();
+      for (const s of allStudents) {
+        const b = (s.batch || "").trim();
+        if (s.email) studentBatchByEmail.set(s.email.toLowerCase(), b);
+        if (b && b !== "Unassigned") {
+          studentCountByBatch.set(b, (studentCountByBatch.get(b) || 0) + 1);
+        }
+      }
+
+      // Group test results by student's batch (sorted newest first)
+      const testPctByBatch = new Map();
+      for (const tr of testResults) {
+        const b = studentBatchByEmail.get((tr.studentEmail || "").toLowerCase());
+        if (!b || !tr.total) continue;
+        const pct = Math.round((tr.score / tr.total) * 100);
+        if (!testPctByBatch.has(b)) testPctByBatch.set(b, []);
+        testPctByBatch.get(b).push(pct);
+      }
+
+      // Group exam results by batch (sorted newest first)
+      const examPctByBatch = new Map();
+      for (const er of examResults) {
+        const b = (er.batch || "").trim();
+        const pct = parsePercentValue(er.avgScore);
+        if (!b || pct === null) continue;
+        if (!examPctByBatch.has(b)) examPctByBatch.set(b, []);
+        examPctByBatch.get(b).push(pct);
+      }
+
+      // Group attendance rates by batch
+      const attPctByBatch = new Map();
+      for (const a of attendanceLogs) {
+        const b = (a.batch || "").trim();
+        if (!b || !a.total) continue;
+        const pct = Math.round((a.present / a.total) * 100);
+        if (!attPctByBatch.has(b)) attPctByBatch.set(b, []);
+        attPctByBatch.get(b).push(pct);
+      }
+
+      // Prioritize faculty's assigned batches, then academy active batches, then any batch present in results/attendance
+      const orderedNames = [];
+      const seen = new Set();
+      const pushBatchName = (name) => {
+        const clean = (name || "").trim();
+        if (!clean || clean === "Unassigned" || seen.has(clean)) return;
+        seen.add(clean);
+        orderedNames.push(clean);
+      };
+
+      const facultyAssigned = Array.isArray(facultyUser?.assignedBatches) ? facultyUser.assignedBatches : [];
+      facultyAssigned.forEach(pushBatchName);
+      allBatches.filter((b) => facultyIdentifiers.includes(b.faculty)).forEach((b) => pushBatchName(b.name));
+      allBatches.filter((b) => b.status === "Active").forEach((b) => pushBatchName(b.name));
+      for (const k of examPctByBatch.keys()) pushBatchName(k);
+      for (const k of testPctByBatch.keys()) pushBatchName(k);
+      for (const k of attPctByBatch.keys()) pushBatchName(k);
+
+      const batchMetaMap = new Map(allBatches.map((b) => [b.name, b]));
+
+      const performanceMetrics = orderedNames.slice(0, 6).map((batchName) => {
+        const testList = testPctByBatch.get(batchName) || [];
+        const examList = examPctByBatch.get(batchName) || [];
+        const attList = attPctByBatch.get(batchName) || [];
+        const meta = batchMetaMap.get(batchName);
+
+        const scores = testList.length > 0 ? testList : examList;
+        const averageScore =
+          scores.length > 0
+            ? Math.round(scores.reduce((sum, v) => sum + v, 0) / scores.length)
+            : null;
+        const attendancePct =
+          attList.length > 0
+            ? Math.round(attList.reduce((sum, v) => sum + v, 0) / attList.length)
+            : null;
+
+        let trend = "Live";
+        if (scores.length >= 2) {
+          const delta = scores[0] - scores[1];
+          trend = delta > 0 ? `+${delta}%` : delta < 0 ? `${delta}%` : "0%";
+        } else if (attendancePct !== null && attList.length >= 2) {
+          const delta = attList[0] - attList[1];
+          trend = delta > 0 ? `+${delta}% Att` : delta < 0 ? `${delta}% Att` : "Steady";
+        } else if (scores.length === 1) {
+          trend = "Latest";
+        }
+
+        const studentsCount = studentCountByBatch.get(batchName) ?? meta?.students ?? 0;
+
+        return {
+          batch: batchName,
+          averageScore,
+          attendancePct,
+          studentsCount,
+          trend,
+          source: testList.length > 0 ? "Test Scores" : examList.length > 0 ? "Exam Results" : attendancePct !== null ? "Attendance Only" : "Awaiting Scores",
+        };
+      });
 
       res.json({
         totalStudents,
@@ -96,11 +234,7 @@ export default function dashboardRoutes(io) {
         classesList,
         doubtsList,
         announcements,
-        performanceMetrics: [
-          { batch: "JEE 2025 - A", averageScore: 78, trend: "+2.4%" },
-          { batch: "NEET 2025 - B", averageScore: 65, trend: "-1.2%" },
-          { batch: "JEE 2026 - C", averageScore: 82, trend: "+4.1%" }
-        ]
+        performanceMetrics,
       });
     } catch (err) {
       console.error(err);

@@ -1,13 +1,24 @@
-import { useEffect, useState } from "react";
-import { HelpCircle, Calendar, CheckSquare, Users, Play, Mic, PlusCircle, FileText, UploadCloud, ChevronRight, BarChart3 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { HelpCircle, Calendar, CheckSquare, Users, Play, Mic, FileText, UploadCloud, ChevronRight, BarChart3 } from "lucide-react";
 import { Card, SectionHead, StatCard, ActionBtn } from "../../components/shared";
 import { useTheme, GOLD, NAVY, LIVE_RED } from "../../lib/theme";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { useSocket } from "../../lib/socket";
+
+interface BatchPerformanceMetric {
+  batch: string;
+  averageScore: number | null;
+  attendancePct: number | null;
+  studentsCount: number;
+  trend: string;
+  source: string;
+}
 
 export function FDashboard({ setPage }: { setPage: (p: string) => void }) {
-  const { t, isDark } = useTheme();
+  const { t } = useTheme();
   const { user } = useAuth();
+  const { socket } = useSocket();
   const [data, setData] = useState({
     totalStudents: 0,
     classesToday: 0,
@@ -15,11 +26,38 @@ export function FDashboard({ setPage }: { setPage: (p: string) => void }) {
     openDoubts: 0,
     classesList: [] as any[],
     doubtsList: [] as any[],
+    announcements: [] as any[],
+    performanceMetrics: [] as BatchPerformanceMetric[],
   });
 
-  useEffect(() => {
+  const loadDashboard = useCallback(() => {
     api.get("/api/dashboard/faculty").then(res => setData(res.data)).catch(console.error);
   }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
+
+  useEffect(() => {
+    if (!socket) return;
+    const events = [
+      "live-sessions:changed",
+      "doubts:changed",
+      "announcements:changed",
+      "batches:changed",
+      "exam-results:changed",
+      "test-results:changed",
+      "tests:changed",
+      "attendance:changed",
+      "assignments:changed",
+      "students:changed",
+      "faculty:changed",
+    ];
+    events.forEach(ev => socket.on(ev, loadDashboard));
+    return () => {
+      events.forEach(ev => socket.off(ev, loadDashboard));
+    };
+  }, [socket, loadDashboard]);
 
   return (
     <div className="space-y-4">
@@ -150,23 +188,40 @@ export function FDashboard({ setPage }: { setPage: (p: string) => void }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Batch Performance */}
         <Card className="flex flex-col">
-          <SectionHead title="Batch Performance Overview" action={<button onClick={() => setPage('performance')} className="text-[11px] hover:underline" style={{ color: GOLD }}>Full Analytics</button>} />
+          <SectionHead title="Batch Performance Overview (Real-Time)" action={<button onClick={() => setPage('performance')} className="text-[11px] hover:underline cursor-pointer" style={{ color: GOLD }}>Full Analytics</button>} />
           <div className="p-4 space-y-3">
-            {data.performanceMetrics?.map((m: any, i: number) => (
-              <div key={i} className="flex items-center justify-between p-3 rounded-sm" style={{ border: `1px solid ${t.borderStrong}` }}>
-                <div>
-                  <div className="text-[13px] font-bold" style={{ color: t.textPrimary }}>{m.batch}</div>
-                  <div className="text-[11px]" style={{ color: t.textMuted }}>Avg. Test Score</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-[16px] font-black" style={{ color: NAVY }}>{m.averageScore}%</div>
-                  <div className="text-[11px] font-bold flex items-center justify-end gap-1" style={{ color: m.trend.startsWith("+") ? "#15803D" : LIVE_RED }}>
-                    {m.trend.startsWith("+") ? "▲" : "▼"} {m.trend}
+            {data.performanceMetrics?.map((m, i) => {
+              const isNegative = m.trend.startsWith("-");
+              const isPositive = m.trend.startsWith("+");
+              return (
+                <div key={m.batch || i} className="flex items-center justify-between p-3 rounded-sm" style={{ border: `1px solid ${t.borderStrong}` }}>
+                  <div>
+                    <div className="text-[13px] font-bold" style={{ color: t.textPrimary }}>{m.batch}</div>
+                    <div className="text-[11px]" style={{ color: t.textMuted }}>
+                      {m.source}
+                      {m.studentsCount > 0 ? ` · ${m.studentsCount} students` : ""}
+                      {m.attendancePct !== null ? ` · ${m.attendancePct}% attendance` : ""}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-[16px] font-black" style={{ color: m.averageScore !== null ? GOLD : t.textMuted }}>
+                      {m.averageScore !== null ? `${m.averageScore}%` : "—"}
+                    </div>
+                    <div
+                      className="text-[11px] font-bold flex items-center justify-end gap-1"
+                      style={{ color: isPositive ? "#15803D" : isNegative ? LIVE_RED : t.textMuted }}
+                    >
+                      {isPositive ? "▲ " : isNegative ? "▼ " : ""}{m.trend}
+                    </div>
                   </div>
                 </div>
+              );
+            })}
+            {!data.performanceMetrics?.length && (
+              <div className="text-[12px] text-center py-6" style={{ color: t.textMuted }}>
+                No batch or exam performance records yet. Add batches, attendance, or exam results to see live metrics.
               </div>
-            ))}
-            {!data.performanceMetrics?.length && <div className="text-[12px] text-center py-4" style={{ color: t.textMuted }}>No performance data available.</div>}
+            )}
           </div>
         </Card>
 
