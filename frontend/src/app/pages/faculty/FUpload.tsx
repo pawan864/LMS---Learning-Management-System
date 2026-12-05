@@ -7,6 +7,8 @@ import { useLiveCollection } from "../../lib/useLiveCollection";
 type UploadedFile = {
   id: string;
   title: string;
+  subject?: string;
+  materialType?: string;
   type: string;
   chapter: string;
   date: string;
@@ -36,8 +38,31 @@ export function FUpload() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const [subject, setSubject] = useState("Physics");
+  const [customSubject, setCustomSubject] = useState("");
+  const [extraSubjects, setExtraSubjects] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem("gcw_custom_subjects");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [chapter, setChapter] = useState("");
   const [materialType, setMaterialType] = useState("Notes/PDF");
+  const [customMaterialType, setCustomMaterialType] = useState("");
+  const [extraMaterialTypes, setExtraMaterialTypes] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem("gcw_custom_material_types");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const subjectOptions = Array.from(new Set(["Physics", "Chemistry", "Maths", ...extraSubjects]));
+  const materialTypeOptions = Array.from(
+    new Set(["Notes/PDF", "Assignment", "Formula Sheet", "Recorded Video Link", ...extraMaterialTypes])
+  );
 
   const [uploading, setUploading] = useState(false);
   const [justUploaded, setJustUploaded] = useState(false);
@@ -79,10 +104,36 @@ export function FUpload() {
       setError("Please select a file before uploading.");
       return;
     }
+    const finalSubject = subject === "Other" ? customSubject.trim() : subject;
+    if (!finalSubject) {
+      setError("Please enter a custom Subject name.");
+      return;
+    }
     if (!chapter.trim()) {
       setError("Please enter a Chapter / Topic.");
       return;
     }
+    const finalMaterialType = materialType === "Other" ? customMaterialType.trim() : materialType;
+    if (!finalMaterialType) {
+      setError("Please enter a custom Material Type.");
+      return;
+    }
+
+    if (subject === "Other" && !subjectOptions.includes(finalSubject)) {
+      const next = [...extraSubjects, finalSubject];
+      setExtraSubjects(next);
+      try { localStorage.setItem("gcw_custom_subjects", JSON.stringify(next)); } catch { /* ignore */ }
+      setSubject(finalSubject);
+      setCustomSubject("");
+    }
+    if (materialType === "Other" && !materialTypeOptions.includes(finalMaterialType)) {
+      const next = [...extraMaterialTypes, finalMaterialType];
+      setExtraMaterialTypes(next);
+      try { localStorage.setItem("gcw_custom_material_types", JSON.stringify(next)); } catch { /* ignore */ }
+      setMaterialType(finalMaterialType);
+      setCustomMaterialType("");
+    }
+
     setUploading(true);
     setError("");
     
@@ -90,6 +141,8 @@ export function FUpload() {
       const formData = new FormData();
       formData.append("file", selectedFile);
       formData.append("title", selectedFile.name.replace(/\.[^/.]+$/, ""));
+      formData.append("subject", finalSubject);
+      formData.append("materialType", finalMaterialType);
       formData.append("type", extType(selectedFile.name));
       formData.append("chapter", `Ch. ${chapter}`);
       formData.append("date", formatDate());
@@ -151,8 +204,40 @@ export function FUpload() {
               className="w-full rounded-sm px-3 py-2 text-sm outline-none transition-colors duration-200 focus:ring-2 cursor-pointer"
               style={{ background: t.bgInput, border: `1px solid ${t.borderStrong}`, color: t.textPrimary }}
             >
-              {["Physics", "Chemistry", "Maths"].map(o => <option key={o}>{o}</option>)}
+              {subjectOptions.map(o => <option key={o} value={o}>{o}</option>)}
+              <option value="Other">Other (Custom)</option>
             </select>
+            {subject === "Other" && (
+              <div className="flex gap-1.5 mt-2">
+                <input
+                  type="text"
+                  value={customSubject}
+                  onChange={e => setCustomSubject(e.target.value)}
+                  placeholder="Enter custom subject..."
+                  className="flex-1 rounded-sm px-3 py-1.5 text-xs outline-none transition-colors duration-200 focus:ring-2"
+                  style={{ background: t.bgInput, border: `1px solid ${t.borderStrong}`, color: t.textPrimary }}
+                />
+                {customSubject.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const val = customSubject.trim();
+                      if (!subjectOptions.includes(val)) {
+                        const next = [...extraSubjects, val];
+                        setExtraSubjects(next);
+                        try { localStorage.setItem("gcw_custom_subjects", JSON.stringify(next)); } catch { /* ignore */ }
+                      }
+                      setSubject(val);
+                      setCustomSubject("");
+                    }}
+                    className="px-2.5 py-1 rounded-sm text-xs font-bold cursor-pointer shrink-0"
+                    style={{ background: GOLD, color: "#0D1526" }}
+                  >
+                    Add
+                  </button>
+                )}
+              </div>
+            )}
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: t.textSecondary }}>
@@ -177,8 +262,40 @@ export function FUpload() {
               className="w-full rounded-sm px-3 py-2 text-sm outline-none transition-colors duration-200 focus:ring-2 cursor-pointer"
               style={{ background: t.bgInput, border: `1px solid ${t.borderStrong}`, color: t.textPrimary }}
             >
-              {["Notes/PDF", "Assignment", "Formula Sheet", "Recorded Video Link"].map(o => <option key={o}>{o}</option>)}
+              {materialTypeOptions.map(o => <option key={o} value={o}>{o}</option>)}
+              <option value="Other">Other (Custom)</option>
             </select>
+            {materialType === "Other" && (
+              <div className="flex gap-1.5 mt-2">
+                <input
+                  type="text"
+                  value={customMaterialType}
+                  onChange={e => setCustomMaterialType(e.target.value)}
+                  placeholder="Enter custom material type..."
+                  className="flex-1 rounded-sm px-3 py-1.5 text-xs outline-none transition-colors duration-200 focus:ring-2"
+                  style={{ background: t.bgInput, border: `1px solid ${t.borderStrong}`, color: t.textPrimary }}
+                />
+                {customMaterialType.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const val = customMaterialType.trim();
+                      if (!materialTypeOptions.includes(val)) {
+                        const next = [...extraMaterialTypes, val];
+                        setExtraMaterialTypes(next);
+                        try { localStorage.setItem("gcw_custom_material_types", JSON.stringify(next)); } catch { /* ignore */ }
+                      }
+                      setMaterialType(val);
+                      setCustomMaterialType("");
+                    }}
+                    className="px-2.5 py-1 rounded-sm text-xs font-bold cursor-pointer shrink-0"
+                    style={{ background: GOLD, color: "#0D1526" }}
+                  >
+                    Add
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -285,7 +402,9 @@ export function FUpload() {
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-[12px] font-semibold truncate" style={{ color: t.textPrimary }}>{f.title}</div>
-              <div className="text-[10px]" style={{ color: t.textMuted }}>{f.chapter} · {f.type} · {f.size} · {f.date}</div>
+              <div className="text-[10px]" style={{ color: t.textMuted }}>
+                {f.subject ? `${f.subject} · ` : ""}{f.chapter}{f.materialType ? ` · ${f.materialType}` : ""} · {f.type} · {f.size} · {f.date}
+              </div>
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <button

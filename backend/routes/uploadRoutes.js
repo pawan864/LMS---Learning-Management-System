@@ -15,6 +15,8 @@ const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } });
 // Need a simple Content schema to save metadata
 const contentSchema = new mongoose.Schema({
   title: String,
+  subject: String,
+  materialType: String,
   type: String,
   chapter: String,
   date: String,
