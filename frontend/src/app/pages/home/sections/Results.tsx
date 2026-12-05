@@ -1,20 +1,16 @@
-import { useState } from "react";
-import { Trophy, Star, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Trophy, Star, TrendingUp, Play, X, ExternalLink, Youtube } from "lucide-react";
 import { useTheme, GOLD, NAVY } from "../../../lib/theme";
+import { api } from "../../../lib/api";
+import {
+  DEFAULT_RESULT_CARDS,
+  extractYouTubeId,
+  resolveResultImage,
+  type ResultCardItem,
+} from "../data";
 
 const EXAM_FILTERS = ["All", "JEE", "NEET", "CUET", "GATE"] as const;
 type ExamFilter = (typeof EXAM_FILTERS)[number];
-
-const RANKERS = [
-  { name: "Aditi Sharma", exam: "JEE", detail: "AIR 47", score: "99.8 %ile", img: "photo-1494790108377-be9c29b29330" },
-  { name: "Rohan Kulkarni", exam: "NEET", detail: "AIR 112", score: "715 / 720", img: "photo-1500648767791-00dcc994a43e" },
-  { name: "Sneha Iyer", exam: "JEE", detail: "AIR 203", score: "99.6 %ile", img: "photo-1517841905240-472988babdf9" },
-  { name: "Karan Mehta", exam: "CUET", detail: "AIR 9", score: "99.9 %ile", img: "photo-1472099645785-5658abf4ff4e" },
-  { name: "Priyanka Das", exam: "NEET", detail: "AIR 58", score: "718 / 720", img: "photo-1544005313-94ddf0286df2" },
-  { name: "Vikram Singh", exam: "GATE", detail: "AIR 22", score: "941 / 1000", img: "photo-1507003211169-0a1dd7228f2d" },
-  { name: "Ananya Gupta", exam: "JEE", detail: "AIR 315", score: "99.4 %ile", img: "photo-1531123897727-8f129e1688ce" },
-  { name: "Farhan Ali", exam: "CUET", detail: "AIR 26", score: "99.7 %ile", img: "photo-1519085360753-af0119f7cbe7" },
-];
 
 const RESULT_STATS = [
   { icon: Trophy, value: "14", label: "NEET Top-100 Rankers" },
@@ -25,8 +21,42 @@ const RESULT_STATS = [
 export function Results() {
   const { t } = useTheme();
   const [filter, setFilter] = useState<ExamFilter>("All");
+  const [cards, setCards] = useState<ResultCardItem[]>(DEFAULT_RESULT_CARDS);
+  const [activeVideoCard, setActiveVideoCard] = useState<ResultCardItem | null>(null);
 
-  const visible = filter === "All" ? RANKERS : RANKERS.filter((r) => r.exam === filter);
+  const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+  useEffect(() => {
+    api
+      .get<{ cards: ResultCardItem[] | null }>("/api/portal-settings/public/home-results")
+      .then((res) => {
+        if (Array.isArray(res.data?.cards) && res.data.cards.length > 0) {
+          setCards(res.data.cards);
+        }
+      })
+      .catch(() => {
+        // Fallback silently to DEFAULT_RESULT_CARDS if backend is waking up
+      });
+  }, []);
+
+  const visible =
+    filter === "All"
+      ? cards
+      : cards.filter((r) => (r.exam || "").toUpperCase() === filter);
+
+  function handleOpenVideo(card: ResultCardItem) {
+    const rawUrl = (card.youtubeUrl || "").trim();
+    if (!rawUrl) return;
+    const ytId = extractYouTubeId(rawUrl);
+    if (ytId) {
+      setActiveVideoCard(card);
+    } else {
+      const normalized = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+      window.open(normalized, "_blank", "noopener,noreferrer");
+    }
+  }
+
+  const activeYtId = activeVideoCard ? extractYouTubeId(activeVideoCard.youtubeUrl) : null;
 
   return (
     <section id="results" className="py-16 sm:py-20" style={{ background: t.bgPage }}>
@@ -53,6 +83,7 @@ export function Results() {
             return (
               <button
                 key={f}
+                type="button"
                 onClick={() => setFilter(f)}
                 className="px-4 py-2 rounded-full text-[13px] font-bold transition-all duration-300 cursor-pointer"
                 style={{
@@ -67,37 +98,82 @@ export function Results() {
           })}
         </div>
 
-        {/* Ranker grid */}
+        {/* Ranker grid (8 cards) */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-14">
-          {visible.map((r) => (
-            <div
-              key={r.name}
-              className="group relative rounded-sm overflow-hidden transition-all duration-300 hover:-translate-y-1.5 cursor-default"
-              style={{ background: t.bgCard, border: `1px solid ${t.border}` }}
-            >
-              <div className="relative h-36 overflow-hidden">
-                <img
-                  src={`https://images.unsplash.com/${r.img}?w=300&h=300&fit=crop&auto=format`}
-                  alt={r.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-                <span
-                  className="absolute top-2 right-2 px-2 py-0.5 rounded text-[10.5px] font-bold uppercase tracking-wide"
-                  style={{ background: GOLD, color: NAVY }}
+          {visible.map((r, idx) => {
+            const hasVideo = Boolean((r.youtubeUrl || "").trim());
+            return (
+              <div
+                key={r.id || `${r.name}-${idx}`}
+                className="group relative rounded-sm overflow-hidden transition-all duration-300 hover:-translate-y-1.5 flex flex-col"
+                style={{ background: t.bgCard, border: `1px solid ${t.border}` }}
+              >
+                <div
+                  className={`relative h-40 overflow-hidden ${hasVideo ? "cursor-pointer" : ""}`}
+                  onClick={() => hasVideo && handleOpenVideo(r)}
                 >
-                  {r.exam}
-                </span>
-              </div>
-              <div className="p-4">
-                <div className="flex items-center gap-1.5 mb-1">
-                  <Trophy size={13} color={GOLD} />
-                  <span className="text-[12px] font-bold" style={{ color: GOLD }}>{r.detail}</span>
+                  <img
+                    src={resolveResultImage(r.img, apiBase)}
+                    alt={r.name}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <span
+                    className="absolute top-2 right-2 px-2 py-0.5 rounded text-[10.5px] font-bold uppercase tracking-wide"
+                    style={{ background: GOLD, color: NAVY }}
+                  >
+                    {r.exam}
+                  </span>
+                  {hasVideo && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleOpenVideo(r);
+                      }}
+                      title="Watch Student Story on YouTube"
+                      className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-90 group-hover:opacity-100 group-hover:bg-black/40 transition-all cursor-pointer"
+                    >
+                      <span
+                        className="w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-110"
+                        style={{ background: "#DC2626", color: "#fff" }}
+                      >
+                        <Play size={18} fill="#fff" className="ml-0.5" />
+                      </span>
+                    </button>
+                  )}
                 </div>
-                <h3 className="font-bold text-[14px] mb-0.5" style={{ color: t.textPrimary }}>{r.name}</h3>
-                <p className="text-[12px]" style={{ color: t.textMuted }}>{r.score}</p>
+
+                <div className="p-4 flex-1 flex flex-col justify-between gap-2">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <div className="flex items-center gap-1.5">
+                        <Trophy size={13} color={GOLD} />
+                        <span className="text-[12px] font-bold" style={{ color: GOLD }}>{r.detail}</span>
+                      </div>
+                      <span className="text-[11px] font-semibold" style={{ color: t.textMuted }}>{r.score}</span>
+                    </div>
+                    <h3 className="font-bold text-[14.5px] mb-1" style={{ color: t.textPrimary }}>{r.name}</h3>
+                    {r.description && (
+                      <p className="text-[12px] leading-relaxed line-clamp-3" style={{ color: t.textSecondary }}>
+                        {r.description}
+                      </p>
+                    )}
+                  </div>
+
+                  {hasVideo && (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenVideo(r)}
+                      className="mt-1 inline-flex items-center justify-center gap-1.5 w-full py-1.5 px-3 rounded-sm text-[11.5px] font-bold transition-opacity hover:opacity-90 cursor-pointer"
+                      style={{ background: "rgba(220,38,38,0.12)", color: "#DC2626", border: "1px solid rgba(220,38,38,0.28)" }}
+                    >
+                      <Youtube size={14} /> Watch Video Story
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Stats banner */}
@@ -123,6 +199,61 @@ export function Results() {
           })}
         </div>
       </div>
+
+      {/* Embedded YouTube Story Modal */}
+      {activeVideoCard && activeYtId && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
+          onClick={() => setActiveVideoCard(null)}
+        >
+          <div
+            className="w-full max-w-3xl rounded-md overflow-hidden shadow-2xl page-enter"
+            style={{ background: t.bgCard, border: `1px solid ${t.borderStrong}` }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 flex items-center justify-between border-b" style={{ borderColor: t.divider }}>
+              <div>
+                <div className="text-sm font-bold" style={{ color: t.textPrimary }}>
+                  {activeVideoCard.name} — {activeVideoCard.exam} {activeVideoCard.detail}
+                </div>
+                {activeVideoCard.description && (
+                  <div className="text-[11px]" style={{ color: t.textMuted }}>
+                    {activeVideoCard.description}
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={activeVideoCard.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 rounded text-[11px] font-bold flex items-center gap-1"
+                  style={{ background: t.bgInput, color: t.textPrimary }}
+                >
+                  <ExternalLink size={12} /> YouTube
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setActiveVideoCard(null)}
+                  className="p-1 rounded cursor-pointer"
+                  style={{ color: t.textMuted }}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+            <div className="relative w-full aspect-video bg-black">
+              <iframe
+                src={`https://www.youtube.com/embed/${activeYtId}?autoplay=1&rel=0`}
+                title={`${activeVideoCard.name} Result Story`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full border-0"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

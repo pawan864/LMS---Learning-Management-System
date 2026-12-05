@@ -49,3 +49,121 @@ export const TOPPERS = [
   { title: "Rohan Mehta Cracks JEE Main with 99.6 Percentile", date: "6 Jun 2026", color: "#B45309", bg: "#FFFBEB" },
   { title: "Placement Drive: 40 Students Placed at Average ₹9.2 LPA", date: "2 Jun 2026", color: "#0F766E", bg: "#F0FDFA" },
 ];
+
+export interface ResultCardItem {
+  id: string;
+  name: string;
+  exam: string;
+  detail: string;
+  score: string;
+  description: string;
+  img: string;
+  youtubeUrl: string;
+}
+
+export const DEFAULT_RESULT_CARDS: ResultCardItem[] = [
+  {
+    id: "ranker-1",
+    name: "Aditi Sharma",
+    exam: "JEE",
+    detail: "AIR 47",
+    score: "99.8 %ile",
+    description: "Consistent mock analysis and daily Physics DPPs helped push rank under AIR 50.",
+    img: "photo-1494790108377-be9c29b29330",
+    youtubeUrl: "",
+  },
+  {
+    id: "ranker-2",
+    name: "Rohan Kulkarni",
+    exam: "NEET",
+    detail: "AIR 112",
+    score: "715 / 720",
+    description: "NCERT line-by-line revision strategy with weekly Biology rapid-fire drills.",
+    img: "photo-1500648767791-00dcc994a43e",
+    youtubeUrl: "",
+  },
+  {
+    id: "ranker-3",
+    name: "Sneha Iyer",
+    exam: "JEE",
+    detail: "AIR 203",
+    score: "99.6 %ile",
+    description: "Turned weak Organic Chemistry topics into scoring strengths in 6 months.",
+    img: "photo-1517841905240-472988babdf9",
+    youtubeUrl: "",
+  },
+  {
+    id: "ranker-4",
+    name: "Karan Mehta",
+    exam: "CUET",
+    detail: "AIR 9",
+    score: "99.9 %ile",
+    description: "Timed sectional mocks and speed-accuracy mentoring for top DU admission.",
+    img: "photo-1472099645785-5658abf4ff4e",
+    youtubeUrl: "",
+  },
+  {
+    id: "ranker-5",
+    name: "Priyanka Das",
+    exam: "NEET",
+    detail: "AIR 58",
+    score: "718 / 720",
+    description: "24x7 faculty doubt support cleared conceptual blocks before every major test.",
+    img: "photo-1544005313-94ddf0286df2",
+    youtubeUrl: "",
+  },
+  {
+    id: "ranker-6",
+    name: "Vikram Singh",
+    exam: "GATE",
+    detail: "AIR 22",
+    score: "941 / 1000",
+    description: "Concept-first GATE test series and PYQ workshops led to a top-25 rank.",
+    img: "photo-1507003211169-0a1dd7228f2d",
+    youtubeUrl: "",
+  },
+  {
+    id: "ranker-7",
+    name: "Ananya Gupta",
+    exam: "JEE",
+    detail: "AIR 315",
+    score: "99.4 %ile",
+    description: "Structured revision sprints and 1-on-1 faculty feedback elevated overall score.",
+    img: "photo-1531123897727-8f129e1688ce",
+    youtubeUrl: "",
+  },
+  {
+    id: "ranker-8",
+    name: "Farhan Ali",
+    exam: "CUET",
+    detail: "AIR 26",
+    score: "99.7 %ile",
+    description: "Domain-subject mastery and exam temperament coaching unlocked top percentile.",
+    img: "photo-1519085360753-af0119f7cbe7",
+    youtubeUrl: "",
+  },
+];
+
+export function resolveResultImage(img: string, apiBase: string): string {
+  const val = (img || "").trim();
+  if (!val) {
+    return "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=300&fit=crop&auto=format";
+  }
+  if (/^https?:\/\//i.test(val) || val.startsWith("data:")) return val;
+  if (val.startsWith("/api/")) return `${apiBase}${val}`;
+  return `https://images.unsplash.com/${val}?w=400&h=300&fit=crop&auto=format`;
+}
+
+export function extractYouTubeId(url?: string): string | null {
+  const raw = (url || "").trim();
+  if (!raw) return null;
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/,
+    /[?&]v=([A-Za-z0-9_-]{11})/,
+  ];
+  for (const re of patterns) {
+    const m = raw.match(re);
+    if (m?.[1]) return m[1];
+  }
+  return null;
+}
