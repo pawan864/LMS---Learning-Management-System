@@ -130,6 +130,89 @@ export const NAV_MEGA_MENUS: Record<string, MegaMenuColumn[]> = {
     },
   ],
 
+  // 3 columns — Study Resources (PDF Notes, Video Lectures, Daily GK GS, PPT, PYQs & More)
+  "#study-resources": [
+    {
+      sections: [
+        {
+          title: "Notes & Lectures",
+          items: [
+            { label: "PDF Notes (Chapter-wise NCERT & Coaching)", action: { type: "scroll", href: "#study-resources" } },
+            { label: "Video Lectures (Concept & One-Shot HD)", action: { type: "scroll", href: "#study-resources" } },
+            { label: "Handwritten Topper Class Notes", action: { type: "scroll", href: "#study-resources" } },
+            { label: "Recorded Revision Marathons", action: { type: "scroll", href: "#study-resources" } },
+          ],
+        },
+      ],
+    },
+    {
+      sections: [
+        {
+          title: "Daily GK/GS, PPT & PYQs",
+          items: [
+            { label: "Daily GK & GS Current Affairs Capsules", action: { type: "scroll", href: "#study-resources" } },
+            { label: "PPT Lecture Slides & Visual Decks", action: { type: "scroll", href: "#study-resources" } },
+            { label: "PYQs — 10-Year Solved Papers (JEE/NEET/GATE)", action: { type: "scroll", href: "#study-resources" } },
+            { label: "Static GK, Polity & Science One-Liners", action: { type: "scroll", href: "#study-resources" } },
+          ],
+        },
+      ],
+    },
+    {
+      sections: [
+        {
+          title: "Practice & More",
+          items: [
+            { label: "Formula & Cheat Sheet Handbooks", action: { type: "scroll", href: "#study-resources" } },
+            { label: "Daily Practice Problems (DPPs) with Keys", action: { type: "scroll", href: "#study-resources" } },
+            { label: "Exam Syllabus & Chapter Weightage", action: { type: "scroll", href: "#study-resources" } },
+            { label: "Open Student Resource Library ->", action: { type: "login" } },
+          ],
+        },
+      ],
+    },
+  ],
+
+  // 3 columns — GCW Platforms & Portals
+  "#platforms": [
+    {
+      sections: [
+        {
+          title: "Role Portals",
+          items: [
+            { label: "Student Learning Portal (Classes, Tests, Doubts)", action: { type: "login" } },
+            { label: "Faculty Studio (Live Teaching, Upload, Grade)", action: { type: "login" } },
+            { label: "Admin Console (Batches, Faculty & Analytics)", action: { type: "login" } },
+          ],
+        },
+      ],
+    },
+    {
+      sections: [
+        {
+          title: "Platform Engines",
+          items: [
+            { label: "Live Interactive Classroom & Recordings", action: { type: "scroll", href: "#platforms" } },
+            { label: "All-India CBT Mock Test & Rank Engine", action: { type: "scroll", href: "#platforms" } },
+            { label: "24×7 AI Study & Content Assistant", action: { type: "scroll", href: "#platforms" } },
+          ],
+        },
+      ],
+    },
+    {
+      sections: [
+        {
+          title: "Cross-Device Access",
+          items: [
+            { label: "Web Portal (Desktop, Laptop & Tablet)", action: { type: "scroll", href: "#platforms" } },
+            { label: "Mobile-Responsive Dashboard", action: { type: "scroll", href: "#platforms" } },
+            { label: "Start 3-Day Free Trial Access", action: { type: "register" } },
+          ],
+        },
+      ],
+    },
+  ],
+
   // 3 columns — Why Us / Features & Analytics
   "#features": [
     {

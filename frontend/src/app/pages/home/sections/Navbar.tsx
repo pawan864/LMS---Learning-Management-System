@@ -7,6 +7,8 @@ import { NAV_MEGA_MENUS, type NavAction } from "./navbarMenus";
 const LINKS = [
   { href: "#about", label: "About Us" },
   { href: "#programs", label: "Programs" },
+  { href: "#study-resources", label: "Study Resources" },
+  { href: "#platforms", label: "Platforms" },
   { href: "#features", label: "Why Us" },
   { href: "#results", label: "Results" },
   { href: "#testimonials", label: "Stories" },
@@ -181,7 +183,7 @@ export function Navbar({ onLogin, onRegister }: { onLogin: () => void; onRegiste
           </span>
         </button>
 
-        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 ml-4 xl:ml-8">
+        <nav className="hidden lg:flex items-center gap-0.5 ml-2 xl:ml-4">
           {LINKS.map(l => {
             const isActive = activeLink === l.href;
             const isHover = hoverLink === l.href;
@@ -192,7 +194,7 @@ export function Navbar({ onLogin, onRegister }: { onLogin: () => void; onRegiste
                 onClick={() => go(l.href)}
                 onMouseEnter={() => openMenu(l.href)}
                 onFocus={() => openMenu(l.href)}
-                className="relative flex items-center gap-1.5 px-2.5 xl:px-3 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer"
+                className="relative flex items-center gap-1 px-1.5 xl:px-2 py-2 text-[12px] xl:text-[12.5px] font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer"
                 style={{ color: isActive ? GOLD : isHover ? t.textPrimary : t.textSecondary }}
               >
                 {l.label}

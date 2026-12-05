@@ -5,6 +5,7 @@ import { Navbar } from "./sections/Navbar";
 import { Hero } from "./sections/Hero";
 import { ResultsTicker } from "./sections/ResultsTicker";
 import { Programs } from "./sections/Programs";
+import { ResourcesAndPlatforms } from "./sections/ResourcesAndPlatforms";
 import { Results } from "./sections/Results";
 import { About } from "./sections/About";
 import { Features } from "./sections/Features";
@@ -40,6 +41,7 @@ export function HomePage({ onLogin, onRegister }: { onLogin: () => void; onRegis
       <Hero onRegister={onRegister} onExplore={explorePrograms} />
 
       <ScrollReveal><Programs onEnroll={handleEnroll} /></ScrollReveal>
+      <ScrollReveal><ResourcesAndPlatforms onLogin={onLogin} onRegister={onRegister} /></ScrollReveal>
       <ScrollReveal><About /></ScrollReveal>
       <ScrollReveal><Features /></ScrollReveal>
       <ScrollReveal><Results /></ScrollReveal>
