@@ -28,7 +28,7 @@ export function SDashboard() {
   }, []);
 
   return (
-    <div>
+    <div className="dashboard-stagger page-stage">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
         <StatCard icon={BookOpen} label="Attendance" value={stats.attendancePct} color="#15803D" bg="#F0FDF4" />
         <StatCard icon={BarChart2} label="Last Test Rank" value={stats.lastTestRank} color="#1D4ED8" bg="#EFF6FF" />

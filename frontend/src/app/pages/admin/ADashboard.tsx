@@ -35,7 +35,7 @@ export function ADashboard() {
   if (!data) return <div className="p-6 text-center text-sm" style={{ color: t.textMuted }}>Couldn't load dashboard.</div>;
 
   return (
-    <div className="space-y-3">
+    <div key="admin-dash-loaded" className="space-y-3 dashboard-stagger page-stage">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         <StatCard icon={Users} label="Total Students" value={String(data.totalStudents)} color="#1D4ED8" bg="#EFF6FF" />
         <StatCard icon={GraduationCap} label="Active Faculty" value={String(data.activeFaculty)} color="#15803D" bg="#F0FDF4" />

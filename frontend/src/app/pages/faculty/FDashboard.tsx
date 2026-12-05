@@ -60,7 +60,7 @@ export function FDashboard({ setPage }: { setPage: (p: string) => void }) {
   }, [socket, loadDashboard]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 dashboard-stagger page-stage">
       {/* Welcome Banner */}
       <div 
         className="rounded-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden"

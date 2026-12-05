@@ -742,7 +742,7 @@ export function AFacultyManagement() {
             Loading complete faculty dashboard metrics and classes…
           </Card>
         ) : (
-          <>
+          <div key={`dash-loaded-${dash.faculty._id}`} className="space-y-4 dashboard-stagger page-stage">
             {/* Faculty Metrics Summary (mirrors FDashboard) */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <StatCard
@@ -1492,7 +1492,7 @@ export function AFacultyManagement() {
                 </Card>
               </div>
             )}
-          </>
+          </div>
         )}
 
         {/* EDIT LIVE SESSION MODAL */}

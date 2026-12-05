@@ -5,7 +5,7 @@ import { useToast } from "../../lib/toast";
 export function Card({ children, className = "", style = {} }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   const { t } = useTheme();
   return (
-    <div className={`rounded-sm ${className}`} style={{ background: t.bgCard, border: `1px solid ${t.border}`, ...style }}>
+    <div className={`rounded-sm transition-colors duration-200 ${className}`} style={{ background: t.bgCard, border: `1px solid ${t.border}`, ...style }}>
       {children}
     </div>
   );
