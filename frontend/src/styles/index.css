@@ -4,6 +4,7 @@
 
 html,
 body {
+  scroll-behavior: smooth;
   overscroll-behavior: none;
   overflow-x: clip;
   max-width: 100%;
@@ -245,7 +246,44 @@ body::-webkit-scrollbar {
   animation: navbarEnterLeftToRight 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Smooth overflow-safe page & view entrance animations */
+@keyframes pageOverflowEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes routeCurtainEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-stage {
+  overflow-x: clip;
+}
+
+.page-enter {
+  animation: pageOverflowEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.route-enter {
+  animation: routeCurtainEnter 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .route-enter,
   .navbar-enter-left,
   .login-glide-right,
   .login-glide-left,

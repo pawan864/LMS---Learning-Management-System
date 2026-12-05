@@ -132,7 +132,7 @@ function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
       <div
-        className="w-full max-w-md rounded-md shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-md rounded-md shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto page-enter"
         style={{ background: t.bgCard, border: `1px solid ${t.borderStrong}` }}
       >
         <div className="px-4 py-3 border-b flex justify-between items-center" style={{ borderColor: t.divider }}>
@@ -640,7 +640,7 @@ export function AFacultyManagement() {
     );
 
     return (
-      <div className="space-y-4">
+      <div key={`faculty-dash-${selectedId}`} className="space-y-4 page-stage page-enter">
         {/* Top Back & Identity Header */}
         <Card className="p-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -1654,7 +1654,7 @@ export function AFacultyManagement() {
   // VIEW A: FACULTY DIRECTORY & MANAGEMENT TABLE
   // =====================================================================
   return (
-    <div className="space-y-3">
+    <div key="faculty-roster" className="space-y-3 page-stage page-enter">
       {/* ADD FACULTY MODAL */}
       {addOpen && (
         <Modal title="Add New Faculty Member" onClose={() => setAddOpen(false)}>

@@ -103,17 +103,22 @@ export default function App() {
           }}
         >
           <SocketProvider>
-            {!user ? (
-              view === "home" ? (
-                <HomePage onLogin={() => goToView("login")} onRegister={() => goToView("register")} />
-              ) : view === "register" ? (
-                <RegisterPage onLogin={() => goToView("login")} onBack={() => goToView("home")} />
-              ) : (
-                <LoginPage onRegister={() => goToView("register")} onBack={() => goToView("home")} />
-              )
-            ) : user.role === "student" ? <StudentPortal />
-              : user.role === "faculty" ? <FacultyPortal />
-              : <AdminPortal />}
+            <div
+              key={user ? `portal-${user.role}` : `public-${view}`}
+              className="page-stage route-enter min-h-screen"
+            >
+              {!user ? (
+                view === "home" ? (
+                  <HomePage onLogin={() => goToView("login")} onRegister={() => goToView("register")} />
+                ) : view === "register" ? (
+                  <RegisterPage onLogin={() => goToView("login")} onBack={() => goToView("home")} />
+                ) : (
+                  <LoginPage onRegister={() => goToView("register")} onBack={() => goToView("home")} />
+                )
+              ) : user.role === "student" ? <StudentPortal />
+                : user.role === "faculty" ? <FacultyPortal />
+                : <AdminPortal />}
+            </div>
           </SocketProvider>
         </AuthCtx.Provider>
       </ToastProvider>

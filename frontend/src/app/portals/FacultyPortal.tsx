@@ -88,7 +88,7 @@ export function FacultyPortal() {
           iconSize={22}
           width={116}
         />
-        <main className="flex-1 overflow-auto p-3 sm:p-4">
+        <main className="flex-1 overflow-y-auto overflow-x-clip p-3 sm:p-4">
           <div className="mb-3 rounded-sm px-4 py-2 flex items-center justify-between" style={{ background: t.bgCard, border: `1px solid ${t.border}` }}>
             <div className="text-[12px]" style={{ color: t.textSecondary }}>
               Faculty Portal — <strong>{user?.name ?? "Faculty"}</strong>
@@ -115,7 +115,9 @@ export function FacultyPortal() {
               </button>
             </div>
           )}
-          {pages[page] ?? comingSoon}
+          <div key={page} className="page-stage page-enter">
+            {pages[page] ?? comingSoon}
+          </div>
         </main>
       </div>
     </div>

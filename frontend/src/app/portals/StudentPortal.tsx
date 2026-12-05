@@ -100,7 +100,7 @@ export function StudentPortal() {
       <Header onMenuClick={() => setSidebarOpen(!sidebarOpen)} />
       <div className="flex" style={{ minHeight: "calc(100vh - 64px)" }}>
         <Sidebar nav={STUDENT_NAV} activePage={page} setPage={setPage} open={sidebarOpen} onClose={() => setSidebarOpen(false)} width={116} />
-        <main className="flex-1 overflow-auto p-3 sm:p-4">
+        <main className="flex-1 overflow-y-auto overflow-x-clip p-3 sm:p-4">
           <div className="mb-3 rounded-sm px-4 py-2 flex items-center justify-between" style={{ background: t.bgCard, border: `1px solid ${t.border}` }}>
             <div className="text-[12px]" style={{ color: t.textSecondary }}>
               Welcome back, <strong>{user?.name ?? "Student"}</strong>{user?.batch ? ` · ${user.batch}` : ""}
@@ -111,7 +111,9 @@ export function StudentPortal() {
                ⚠️ <strong>ATTENDANCE BLOCKED:</strong> {user.blockReason || "You have been blocked from submitting attendance."} (Until: {new Date(user.blockUntil).toLocaleDateString()})
              </div>
           )}
-          {pages[page] ?? comingSoon}
+          <div key={page} className="page-stage page-enter">
+            {pages[page] ?? comingSoon}
+          </div>
         </main>
       </div>
     </div>

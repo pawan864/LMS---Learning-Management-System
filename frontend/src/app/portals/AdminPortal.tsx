@@ -75,7 +75,7 @@ export function AdminPortal() {
           onClose={() => setSidebarOpen(false)}
           width={116}
         />
-        <main className="flex-1 overflow-auto p-3 sm:p-4">
+        <main className="flex-1 overflow-y-auto overflow-x-clip p-3 sm:p-4">
           <div
             className="mb-3 rounded-sm px-4 py-2 flex items-center justify-between"
             style={{ background: t.bgCard, border: `1px solid ${t.border}` }}
@@ -90,7 +90,9 @@ export function AdminPortal() {
               3 Alerts Pending
             </span>
           </div>
-          {pages[page] ?? pages.dashboard}
+          <div key={page} className="page-stage page-enter">
+            {pages[page] ?? pages.dashboard}
+          </div>
         </main>
       </div>
     </div>
