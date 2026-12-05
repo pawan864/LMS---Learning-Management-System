@@ -365,7 +365,7 @@ export function FUpload() {
               <div className="font-medium text-sm" style={{ color: t.textPrimary }}>
                 Drag & drop file here, or <span style={{ color: GOLD }}>browse</span>
               </div>
-              <div className="text-[11px] mt-1" style={{ color: t.textMuted }}>MP4, PDF, DOCX, PPTX, XLSX, ZIP, Images & All Docs · Max 500 MB (Stored in MongoDB)</div>
+              <div className="text-[11px] mt-1" style={{ color: t.textMuted }}>MP4, PDF, DOCX, PPTX, XLSX, ZIP, Images & All Docs · Max 500 MB</div>
             </>
           )}
         </div>
@@ -373,7 +373,7 @@ export function FUpload() {
         {uploading && (
           <div className="mt-3 space-y-1">
             <div className="flex justify-between text-[11px] font-semibold" style={{ color: t.textSecondary }}>
-              <span>Uploading to MongoDB Database...</span>
+              <span>Uploading...</span>
               <span>{uploadProgress}%</span>
             </div>
             <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: t.bgInput }}>
