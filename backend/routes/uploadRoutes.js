@@ -139,7 +139,7 @@ export default function uploadRoutes(io) {
     const tempPath = req.file?.path;
     try {
       let gridfsId = undefined;
-      let fileUrl = "";
+      let fileUrl = typeof req.body.fileUrl === "string" ? req.body.fileUrl.trim() : "";
 
       if (req.file) {
         const bucket = getBucket();
@@ -172,7 +172,7 @@ export default function uploadRoutes(io) {
         gridfsId,
         mimeType: req.file?.mimetype || "",
         originalName: req.file?.originalname || "",
-        storageType: gridfsId ? "mongodb-gridfs" : "metadata-only",
+        storageType: gridfsId ? "mongodb-gridfs" : fileUrl ? "external-link" : "metadata-only",
       });
 
       io.emit("content:changed", { type: "created", item });

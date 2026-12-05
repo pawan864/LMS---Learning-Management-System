@@ -38,7 +38,11 @@ export function SLearningContent() {
       title: u.title,
       meta: `${u.type || "Material"} · ${u.chapter || "General"} · ${u.size || "—"}`,
       type: u.type || "Notes/PDF",
-      url: u.fileUrl ? `${apiBase}${u.fileUrl}` : "",
+      url: u.fileUrl
+        ? /^https?:\/\//i.test(u.fileUrl)
+          ? u.fileUrl
+          : `${apiBase}${u.fileUrl}`
+        : "",
     })),
     ...contents.map((c) => ({
       id: c._id,

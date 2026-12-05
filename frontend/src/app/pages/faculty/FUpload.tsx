@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { FileText, Video, Upload, X, CheckCircle2, FileType2, Eye } from "lucide-react";
+import { FileText, Video, Upload, X, CheckCircle2, FileType2, Eye, Link2 } from "lucide-react";
 import { Card, SectionHead, ActionBtn } from "../../components/shared";
 import { useTheme, GOLD, LIVE_RED } from "../../lib/theme";
 import { useLiveCollection } from "../../lib/useLiveCollection";
@@ -50,6 +50,8 @@ export function FUpload() {
   const [chapter, setChapter] = useState("");
   const [materialType, setMaterialType] = useState("Notes/PDF");
   const [customMaterialType, setCustomMaterialType] = useState("");
+  const [linkTitle, setLinkTitle] = useState("");
+  const [linkUrl, setLinkUrl] = useState("");
   const [extraMaterialTypes, setExtraMaterialTypes] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem("gcw_custom_material_types");
@@ -61,8 +63,10 @@ export function FUpload() {
 
   const subjectOptions = Array.from(new Set(["Physics", "Chemistry", "Maths", ...extraSubjects]));
   const materialTypeOptions = Array.from(
-    new Set(["Notes/PDF", "Assignment", "Formula Sheet", "Recorded Video Link", ...extraMaterialTypes])
+    new Set(["Notes/PDF", "Assignment", "Formula Sheet", "Recorded Video Link", "Study Link", ...extraMaterialTypes])
   );
+  const effectiveMaterialType = materialType === "Other" ? customMaterialType : materialType;
+  const isLinkMaterial = effectiveMaterialType.toLowerCase().includes("link");
 
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -101,10 +105,6 @@ export function FUpload() {
   }
 
   async function handleUpload() {
-    if (!selectedFile) {
-      setError("Please select a file before uploading.");
-      return;
-    }
     const finalSubject = subject === "Other" ? customSubject.trim() : subject;
     if (!finalSubject) {
       setError("Please enter a custom Subject name.");
@@ -117,6 +117,21 @@ export function FUpload() {
     const finalMaterialType = materialType === "Other" ? customMaterialType.trim() : materialType;
     if (!finalMaterialType) {
       setError("Please enter a custom Material Type.");
+      return;
+    }
+
+    const isLink = finalMaterialType.toLowerCase().includes("link");
+    let normalizedLink = linkUrl.trim();
+    if (isLink && !selectedFile) {
+      if (!normalizedLink) {
+        setError("Please paste a valid material / video link URL.");
+        return;
+      }
+      if (!/^https?:\/\//i.test(normalizedLink)) {
+        normalizedLink = `https://${normalizedLink}`;
+      }
+    } else if (!selectedFile && !normalizedLink) {
+      setError("Please select a file before uploading.");
       return;
     }
 
@@ -141,14 +156,21 @@ export function FUpload() {
     
     try {
       const formData = new FormData();
-      formData.append("file", selectedFile);
-      formData.append("title", selectedFile.name.replace(/\.[^/.]+$/, ""));
+      if (selectedFile) {
+        formData.append("file", selectedFile);
+        formData.append("title", selectedFile.name.replace(/\.[^/.]+$/, ""));
+        formData.append("type", extType(selectedFile.name));
+        formData.append("size", formatSize(selectedFile.size));
+      } else {
+        formData.append("title", linkTitle.trim() || `${chapter.trim()} (${finalMaterialType})`);
+        formData.append("type", "LINK");
+        formData.append("size", "Link");
+        formData.append("fileUrl", normalizedLink);
+      }
       formData.append("subject", finalSubject);
       formData.append("materialType", finalMaterialType);
-      formData.append("type", extType(selectedFile.name));
       formData.append("chapter", `Ch. ${chapter}`);
       formData.append("date", formatDate());
-      formData.append("size", formatSize(selectedFile.size));
 
       const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
       const token = localStorage.getItem("gcw_token") || sessionStorage.getItem("gcw_token");
@@ -181,6 +203,8 @@ export function FUpload() {
       setJustUploaded(true);
       setSelectedFile(null);
       setChapter("");
+      setLinkTitle("");
+      setLinkUrl("");
       setUploadProgress(0);
       if (fileInputRef.current) fileInputRef.current.value = "";
       setTimeout(() => setJustUploaded(false), 3000);
@@ -319,6 +343,45 @@ export function FUpload() {
           </div>
         </div>
 
+        {isLinkMaterial && (
+          <div
+            className="mb-4 p-4 rounded-sm space-y-3 page-enter"
+            style={{ background: t.bgInput, border: `1px solid ${GOLD}` }}
+          >
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider" style={{ color: GOLD }}>
+              <Link2 size={13} /> Paste Resource / Video Link
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: t.textSecondary }}>
+                  Link Title (optional)
+                </label>
+                <input
+                  type="text"
+                  value={linkTitle}
+                  onChange={e => setLinkTitle(e.target.value)}
+                  placeholder="e.g. Lecture 5 Recording"
+                  className="w-full rounded-sm px-3 py-2 text-sm outline-none transition-colors duration-200 focus:ring-2"
+                  style={{ background: t.bgCard, border: `1px solid ${t.borderStrong}`, color: t.textPrimary }}
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-[11px] font-bold uppercase tracking-wider mb-1" style={{ color: t.textSecondary }}>
+                  Link URL *
+                </label>
+                <input
+                  type="url"
+                  value={linkUrl}
+                  onChange={e => setLinkUrl(e.target.value)}
+                  placeholder="https://youtube.com/watch?v=... or https://drive.google.com/..."
+                  className="w-full rounded-sm px-3 py-2 text-sm outline-none transition-colors duration-200 focus:ring-2"
+                  style={{ background: t.bgCard, border: `1px solid ${t.borderStrong}`, color: t.textPrimary }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
         <input
           ref={fileInputRef}
           type="file"
@@ -405,6 +468,10 @@ export function FUpload() {
                 />
                 Uploading...
               </>
+            ) : isLinkMaterial && !selectedFile ? (
+              <>
+                <Link2 size={13} /> Save Link Material
+              </>
             ) : (
               <>
                 <Upload size={13} /> Upload Material
@@ -433,7 +500,7 @@ export function FUpload() {
               className="w-9 h-9 rounded-sm flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110"
               style={{ background: "#EFF6FF" }}
             >
-              {f.type === "MP4" ? <Video size={16} color="#1D4ED8" /> : f.type === "DOCX" || f.type === "DOC" ? <FileType2 size={16} color="#1D4ED8" /> : <FileText size={16} color="#1D4ED8" />}
+              {f.type === "MP4" ? <Video size={16} color="#1D4ED8" /> : f.type === "LINK" ? <Link2 size={16} color="#1D4ED8" /> : f.type === "DOCX" || f.type === "DOC" ? <FileType2 size={16} color="#1D4ED8" /> : <FileText size={16} color="#1D4ED8" />}
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-[12px] font-semibold truncate" style={{ color: t.textPrimary }}>{f.title}</div>
@@ -445,7 +512,12 @@ export function FUpload() {
               <button
                 onClick={() => {
                   const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
-                  window.open(f.fileUrl ? `${apiBase}${f.fileUrl}` : "#", "_blank");
+                  const targetUrl = f.fileUrl
+                    ? /^https?:\/\//i.test(f.fileUrl)
+                      ? f.fileUrl
+                      : `${apiBase}${f.fileUrl}`
+                    : "#";
+                  window.open(targetUrl, "_blank");
                 }}
                 title="View"
                 className="flex items-center gap-1 text-[11px] font-medium transition-all duration-200 cursor-pointer hover:opacity-70 hover:scale-105 active:scale-95"
