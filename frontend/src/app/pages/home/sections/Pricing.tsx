@@ -1,78 +1,33 @@
 import { useState } from "react";
 import { Check, Sparkles, ShieldCheck } from "lucide-react";
 import { useTheme, GOLD, NAVY } from "../../../lib/theme";
+import { useHomeCms } from "../cms";
 
 type Billing = "monthly" | "yearly";
 
-const PLANS = [
-  {
-    id: "starter",
-    name: "Starter",
-    tagline: "For focused self-learners",
-    monthly: 999,
-    yearly: 799,
-    popular: false,
-    features: [
-      "Recorded lectures for 1 exam track",
-      "Weekly mock tests",
-      "Basic performance analytics",
-      "Community doubt forum",
-      "Email support",
-    ],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    tagline: "Our most-enrolled plan",
-    monthly: 2499,
-    yearly: 1999,
-    popular: true,
-    features: [
-      "Live classes + recordings, 1 exam track",
-      "Unlimited full-length mock tests",
-      "Deep analytics with weak-area mapping",
-      "24×7 doubt resolution",
-      "Monthly 1:1 mentor call",
-      "Printed study material",
-    ],
-  },
-  {
-    id: "elite",
-    name: "Elite",
-    tagline: "For top-rank aspirants",
-    monthly: 4499,
-    yearly: 3599,
-    popular: false,
-    features: [
-      "Everything in Pro, all exam tracks",
-      "Weekly 1:1 mentor calls",
-      "Personalised study plan",
-      "Priority doubt resolution (<15 min)",
-      "Rank-improvement guarantee*",
-      "Dedicated success manager",
-    ],
-  },
-];
-
 export function Pricing({ onSelectPlan }: { onSelectPlan: (planName: string) => void }) {
   const { t } = useTheme();
+  const { cms } = useHomeCms();
   const [billing, setBilling] = useState<Billing>("yearly");
+
+  const pricing = cms.pricing;
+  if (pricing.visible === false) return null;
 
   return (
     <section id="pricing" className="py-16 sm:py-20" style={{ background: t.bgCard, borderTop: `1px solid ${t.border}`, borderBottom: `1px solid ${t.border}` }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <span className="text-[12px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-            Simple, Transparent Pricing
+            {pricing.eyebrow}
           </span>
           <h2
             className="font-black mt-2 mb-3"
             style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: "clamp(28px, 4vw, 40px)", color: t.textPrimary }}
           >
-            Plans That Fit Your Prep
+            {pricing.heading}
           </h2>
           <p className="text-[14.5px] leading-relaxed" style={{ color: t.textSecondary }}>
-            No hidden fees. Switch or cancel anytime. All plans start with a free 3-day trial.
+            {pricing.subtitle}
           </p>
         </div>
 
@@ -109,7 +64,7 @@ export function Pricing({ onSelectPlan }: { onSelectPlan: (planName: string) => 
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto items-stretch">
-          {PLANS.map((plan) => {
+          {pricing.plans.map((plan) => {
             const price = billing === "monthly" ? plan.monthly : plan.yearly;
             return (
               <div
@@ -190,7 +145,7 @@ export function Pricing({ onSelectPlan }: { onSelectPlan: (planName: string) => 
 
         <div className="flex items-center justify-center gap-2 mt-8 text-[12.5px]" style={{ color: t.textMuted }}>
           <ShieldCheck size={14} color={GOLD} />
-          <span>*Rank-improvement guarantee applies to Elite plan, terms apply. No credit card required for trial.</span>
+          <span>{pricing.disclaimer}</span>
         </div>
       </div>
     </section>

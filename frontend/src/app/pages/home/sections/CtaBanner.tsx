@@ -1,7 +1,12 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import { GOLD, NAVY } from "../../../lib/theme";
+import { useHomeCms } from "../cms";
 
 export function CtaBanner({ onRegister }: { onRegister: () => void }) {
+  const { cms } = useHomeCms();
+  const cta = cms.ctaBanner;
+  if (cta.visible === false) return null;
+
   return (
     <section className="relative overflow-hidden py-16" style={{ background: GOLD }}>
       <div
@@ -18,17 +23,17 @@ export function CtaBanner({ onRegister }: { onRegister: () => void }) {
           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-bold uppercase tracking-wide mb-4"
           style={{ background: "rgba(19,33,59,0.1)", color: NAVY, border: `1px solid ${NAVY}30` }}
         >
-          <Sparkles size={12} /> Limited Time Offer
+          <Sparkles size={12} /> {cta.badge}
         </span>
 
         <h2
           className="font-black mb-3"
           style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: "clamp(26px, 4vw, 38px)", color: NAVY }}
         >
-          Your Selection Starts With One Step
+          {cta.heading}
         </h2>
         <p className="text-[15px] mb-8 max-w-xl mx-auto leading-relaxed" style={{ color: "#5a4310" }}>
-          Join 10,000+ students who trusted GenZ Career Wing for their exam preparation. Start your free 3-day trial today.
+          {cta.subtitle}
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -38,7 +43,7 @@ export function CtaBanner({ onRegister }: { onRegister: () => void }) {
             style={{ background: NAVY, color: "#fff" }}
           >
             <span className="relative z-10 flex items-center gap-2">
-              Create Free Account
+              {cta.buttonLabel}
               <ArrowRight size={15} className="transition-transform duration-300 group-hover/btn:translate-x-1" />
             </span>
             <span

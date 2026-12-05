@@ -14,6 +14,22 @@ router.get("/public/home-results", async (req, res) => {
   }
 });
 
+// Public read endpoint for complete Homepage & Navbar CMS config
+router.get("/public/home-cms", async (req, res) => {
+  try {
+    const [cmsDoc, cardsDoc] = await Promise.all([
+      PortalSetting.findOne({ key: "home_cms_config" }),
+      PortalSetting.findOne({ key: "home_results_cards" }),
+    ]);
+    res.json({
+      cms: cmsDoc?.value && typeof cmsDoc.value === "object" ? cmsDoc.value : null,
+      resultCards: Array.isArray(cardsDoc?.value) ? cardsDoc.value : null,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 router.use(requireAuth);
 
 router.get("/", requireRole("admin"), async (req, res) => {

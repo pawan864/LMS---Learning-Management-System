@@ -5,7 +5,7 @@ import {
   ClipboardCheck, BookMarked, FileStack, UserCheck, ListChecks, MessagesSquare, NotebookPen,
   Award, Receipt, CalendarDays, Star, Library, ServerCog,
   Lock, Compass, Layers, Activity, CalendarCheck, MessageCircle, Mail, Bell, Briefcase, Bot, LifeBuoy, ShieldCheck,
-  Database, UserCog,
+  Database, UserCog, Globe,
 } from "lucide-react";
 
 export const STUDENT_NAV = [
@@ -99,6 +99,7 @@ export const ADMIN_NAV = [
   { id: "reports", icon: FileText, label: "Reports" },
   { id: "auditLog", icon: History, label: "Audit Log" },
   { id: "portalManagement", icon: MonitorCog, label: "Portal Management" },
+  { id: "homepageEditor", icon: Globe, label: "Homepage CMS" },
   { id: "systemAdministration", icon: ServerCog, label: "System Administration" },
   { id: "settings", icon: Settings, label: "Settings" },
 ];

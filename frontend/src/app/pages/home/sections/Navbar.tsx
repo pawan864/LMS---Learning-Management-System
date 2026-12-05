@@ -2,26 +2,16 @@ import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Menu, X, Moon, Sun, ChevronDown } from "lucide-react";
 import { useTheme, GOLD, NAVY } from "../../../lib/theme";
 import { useToast } from "../../../lib/toast";
-import { NAV_MEGA_MENUS, type NavAction } from "./navbarMenus";
-
-const LINKS = [
-  { href: "#about", label: "About Us" },
-  { href: "#programs", label: "Programs" },
-  { href: "#study-resources", label: "Study Resources" },
-  { href: "#platforms", label: "Platforms" },
-  { href: "#features", label: "Why Us" },
-  { href: "#results", label: "Results" },
-  { href: "#testimonials", label: "Stories" },
-  { href: "#pricing", label: "Pricing" },
-  { href: "#faq", label: "FAQ" },
-  { href: "#careers", label: "Careers" },
-  { href: "#contact", label: "Contact" },
-];
+import { type NavAction } from "./navbarMenus";
+import { useHomeCms } from "../cms";
 
 const NAVBAR_OFFSET = 118; // navbar height (65px) + sticky results ticker (~45px) + breathing room
 
 export function Navbar({ onLogin, onRegister }: { onLogin: () => void; onRegister: () => void }) {
   const { t, isDark, toggleDark } = useTheme();
+  const { cms } = useHomeCms();
+  const LINKS = cms.navbar.links.filter((l) => l.visible !== false);
+  const NAV_MEGA_MENUS = cms.navbar.megaMenus;
   const notify = useToast();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -113,6 +103,10 @@ export function Navbar({ onLogin, onRegister }: { onLogin: () => void; onRegiste
   function go(href: string) {
     setOpen(false);
     setHoverLink("");
+    if (/^https?:\/\//i.test(href)) {
+      window.open(href, "_blank", "noopener,noreferrer");
+      return;
+    }
     const el = document.querySelector(href);
     if (!el) {
       if (href === "#careers") {
@@ -138,7 +132,11 @@ export function Navbar({ onLogin, onRegister }: { onLogin: () => void; onRegiste
     } else if (action.type === "register") {
       onRegister();
     } else if (action.type === "href") {
-      window.location.href = action.url;
+      if (/^https?:\/\//i.test(action.url)) {
+        window.open(action.url, "_blank", "noopener,noreferrer");
+      } else {
+        window.location.href = action.url;
+      }
     } else if (action.type === "notify") {
       notify(action.message);
     }
@@ -173,13 +171,13 @@ export function Navbar({ onLogin, onRegister }: { onLogin: () => void; onRegiste
               boxShadow: logoHover ? "0 4px 14px rgba(232,163,61,0.45)" : "none",
             }}
           >
-            GCW
+            {cms.navbar.brandShort || "GCW"}
           </div>
           <span
             className="font-black text-base hidden sm:block transition-colors duration-200"
             style={{ color: t.textPrimary, fontFamily: "'Barlow Condensed', sans-serif" }}
           >
-            GenZ Career Wing
+            {cms.navbar.brandName || "GenZ Career Wing"}
           </span>
         </button>
 

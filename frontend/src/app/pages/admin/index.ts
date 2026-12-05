@@ -27,5 +27,6 @@ export { AAnalytics } from "./AAnalytics";
 export { AReports } from "./AReports";
 export { AAuditLog } from "./Aauditlog";
 export { APortalManagement } from "./APortalManagement";
+export { AHomepageEditor } from "./AHomepageEditor";
 export { ASystemAdministration } from "./ASystemAdministration";
 export { ASettings } from "./ASettings";

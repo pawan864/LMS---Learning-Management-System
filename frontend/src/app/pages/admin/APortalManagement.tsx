@@ -24,7 +24,7 @@ const DOMAIN_KEYS = ["Primary Domain", "Student Portal URL", "Faculty Portal URL
 const TOGGLE_KEYS = ["Student Portal — Public Registration", "Faculty Portal — Self Content Upload", "AI Learning Assistant (Beta)", "Maintenance Mode"];
 const ROLE_KEYS = [["Admin", "Full access"], ["Faculty", "Course, content & grading access"], ["Student", "Learning & assessment access"]];
 
-export function APortalManagement() {
+export function APortalManagement({ onOpenHomepageCms }: { onOpenHomepageCms?: () => void }) {
   const { t } = useTheme();
   const notify = useToast();
   const [settings, setSettings] = useState<Record<string, unknown>>({});
@@ -66,6 +66,21 @@ export function APortalManagement() {
         value: nextCards,
         category: "homepage",
       });
+      const existingCms = settings["home_cms_config"] as Record<string, unknown> | undefined;
+      if (existingCms && typeof existingCms === "object") {
+        const existingResults = (existingCms.results as Record<string, unknown>) || {};
+        const nextCms = {
+          ...existingCms,
+          results: { ...existingResults, cards: nextCards },
+        };
+        await api.put(`/api/portal-settings/${encodeURIComponent("home_cms_config")}`, {
+          value: nextCms,
+          category: "homepage",
+        });
+        setSettings((prev) => ({ ...prev, home_results_cards: nextCards, home_cms_config: nextCms }));
+      } else {
+        setSettings((prev) => ({ ...prev, home_results_cards: nextCards }));
+      }
       setResultCards(nextCards);
       notify(successMsg);
     } catch (err) {
@@ -182,6 +197,16 @@ export function APortalManagement() {
         <h2 className="font-black text-xl" style={{ color: t.textPrimary, fontFamily: "'Barlow Condensed', sans-serif" }}>
           PORTAL MANAGEMENT
         </h2>
+        {onOpenHomepageCms && (
+          <button
+            type="button"
+            onClick={onOpenHomepageCms}
+            className="px-3.5 py-2 rounded-sm text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            style={{ background: NAVY, color: "#fff" }}
+          >
+            <Globe size={14} style={{ color: GOLD }} /> Open Full Homepage &amp; Navbar CMS
+          </button>
+        )}
       </div>
 
       {/* HOMEPAGE "OUR STUDENTS, OUR RESULTS" 8-CARD EDITOR */}

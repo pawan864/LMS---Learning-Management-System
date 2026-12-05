@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Target, Eye, Rocket, GraduationCap, Award, Users2, Linkedin, Quote } from "lucide-react";
+import * as Icons from "lucide-react";
+import { Target, Eye, Linkedin, Quote } from "lucide-react";
 import { useTheme, GOLD, NAVY } from "../../../lib/theme";
+import { resolveResultImage, useHomeCms } from "../cms";
 
 const TABS = [
   { key: "story", label: "Our Story" },
@@ -10,47 +12,31 @@ const TABS = [
 
 type TabKey = (typeof TABS)[number]["key"];
 
-const MILESTONES = [
-  { year: "2019", title: "Founded in a Noida Garage", desc: "Started with 40 students and a single JEE batch, taught live by our founders." },
-  { year: "2021", title: "Crossed 50,000 Learners", desc: "Launched NEET and CUET tracks, and opened our first dedicated studio for live classes." },
-  { year: "2023", title: "ISO 9001:2015 Certified", desc: "Built our in-house analytics engine to track every student's weak areas in real time." },
-  { year: "2026", title: "2.5 Lakh+ Students Strong", desc: "Now serving JEE, NEET, CUET, GATE and Government exam aspirants across India." },
-];
-
-const TEAM = [
-  { name: "Dr. Ananya Rao", role: "Co-Founder & CEO", tag: "AIIMS Delhi Alumna", img: "photo-1573496359142-b8d87734a5a2" },
-  { name: "Rohit Malhotra", role: "Co-Founder & Academic Head", tag: "IIT Bombay, B.Tech", img: "photo-1560250097-0b93528c311a" },
-  { name: "Priya Nair", role: "Head of Curriculum", tag: "IIT Delhi, M.Tech", img: "photo-1580489944761-15a19d654956" },
-  { name: "Arjun Verma", role: "Head of Student Success", tag: "NIT Trichy, B.Tech", img: "photo-1519085360753-af0119f7cbe7" },
-];
-
-const ABOUT_STATS = [
-  { icon: Users2, value: "2.5L+", label: "Students Mentored" },
-  { icon: GraduationCap, value: "180+", label: "Expert Faculty" },
-  { icon: Award, value: "14", label: "NEET Top-100 Rankers" },
-  { icon: Rocket, value: "7", label: "Years of Impact" },
-];
-
 export function About() {
   const { t } = useTheme();
+  const { cms } = useHomeCms();
+  const about = cms.about;
+  const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
   const [activeTab, setActiveTab] = useState<TabKey>("story");
   const [hoveredMember, setHoveredMember] = useState<number | null>(null);
+
+  if (about.visible === false) return null;
 
   return (
     <section id="about" className="py-16 sm:py-20" style={{ background: t.bgPage }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <span className="text-[12px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-            Who We Are
+            {about.eyebrow}
           </span>
           <h2
             className="font-black mt-2 mb-3"
             style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: "clamp(28px, 4vw, 40px)", color: t.textPrimary }}
           >
-            Built By Educators Who've Been There
+            {about.heading}
           </h2>
           <p className="text-[14.5px] leading-relaxed" style={{ color: t.textSecondary }}>
-            GenZ Career Wing was founded by IITians and AIIMS alumni who wanted exam prep that actually adapts to each student — not one-size-fits-all lectures.
+            {about.subtitle}
           </p>
         </div>
 
@@ -79,9 +65,9 @@ export function About() {
         {/* Story tab: timeline */}
         {activeTab === "story" && (
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-14">
-            {MILESTONES.map((m, i) => (
+            {about.milestones.map((m, i) => (
               <div
-                key={m.year}
+                key={m.id || m.year}
                 className="group relative p-5 rounded-sm transition-all duration-300 hover:-translate-y-1.5 cursor-default"
                 style={{ background: t.bgCard, border: `1px solid ${t.border}` }}
                 onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.borderColor = GOLD; }}
@@ -124,9 +110,9 @@ export function About() {
               <div className="w-12 h-12 rounded-sm flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110" style={{ background: `${GOLD}1c` }}>
                 <Target size={22} color={GOLD} />
               </div>
-              <h3 className="font-bold text-[16px] mb-2" style={{ color: t.textPrimary }}>Our Mission</h3>
+              <h3 className="font-bold text-[16px] mb-2" style={{ color: t.textPrimary }}>{about.missionTitle}</h3>
               <p className="text-[13.5px] leading-relaxed" style={{ color: t.textSecondary }}>
-                To make personalised, high-quality exam coaching accessible to every serious student in India — regardless of city or budget.
+                {about.missionDesc}
               </p>
             </div>
             <div
@@ -136,9 +122,9 @@ export function About() {
               <div className="w-12 h-12 rounded-sm flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110" style={{ background: `${GOLD}1c` }}>
                 <Eye size={22} color={GOLD} />
               </div>
-              <h3 className="font-bold text-[16px] mb-2" style={{ color: t.textPrimary }}>Our Vision</h3>
+              <h3 className="font-bold text-[16px] mb-2" style={{ color: t.textPrimary }}>{about.visionTitle}</h3>
               <p className="text-[13.5px] leading-relaxed" style={{ color: t.textSecondary }}>
-                To become the most trusted name in exam preparation across Asia, known for outcomes — not just enrolments.
+                {about.visionDesc}
               </p>
             </div>
           </div>
@@ -147,9 +133,9 @@ export function About() {
         {/* Team tab */}
         {activeTab === "team" && (
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
-            {TEAM.map((member, i) => (
+            {about.team.map((member, i) => (
               <div
-                key={member.name}
+                key={member.id || member.name}
                 className="group relative rounded-sm overflow-hidden transition-all duration-300 hover:-translate-y-1.5 cursor-default"
                 style={{ background: t.bgCard, border: `1px solid ${t.border}` }}
                 onMouseEnter={() => setHoveredMember(i)}
@@ -157,7 +143,7 @@ export function About() {
               >
                 <div className="relative h-40 overflow-hidden">
                   <img
-                    src={`https://images.unsplash.com/${member.img}?w=400&h=400&fit=crop&auto=format`}
+                    src={resolveResultImage(member.img, apiBase)}
                     alt={member.name}
                     className="w-full h-full object-cover transition-transform duration-500"
                     style={{ transform: hoveredMember === i ? "scale(1.08)" : "scale(1)" }}
@@ -166,7 +152,7 @@ export function About() {
                     className="absolute inset-0 flex items-center justify-center gap-2 transition-opacity duration-300"
                     style={{ background: "rgba(19,33,59,0.55)", opacity: hoveredMember === i ? 1 : 0 }}
                   >
-                    <a href="#" className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: GOLD }}>
+                    <a href={member.linkedinUrl || "#"} target={member.linkedinUrl && member.linkedinUrl !== "#" ? "_blank" : undefined} rel="noopener noreferrer" className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: GOLD }}>
                       <Linkedin size={14} color={NAVY} />
                     </a>
                   </div>
@@ -190,15 +176,15 @@ export function About() {
             <Quote size={28} color={GOLD} className="shrink-0 opacity-70" />
             <div>
               <p className="text-white/85 text-[14px] leading-relaxed mb-3">
-                We built the platform we wished existed when we were preparing for JEE and NEET — one that actually notices when a student is stuck.
+                {about.quoteText}
               </p>
-              <p className="text-white text-[13px] font-bold">Dr. Ananya Rao</p>
-              <p className="text-[11.5px]" style={{ color: GOLD }}>Co-Founder & CEO</p>
+              <p className="text-white text-[13px] font-bold">{about.quoteAuthor}</p>
+              <p className="text-[11.5px]" style={{ color: GOLD }}>{about.quoteRole}</p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-5">
-            {ABOUT_STATS.map((s) => {
-              const Icon = s.icon;
+            {about.stats.map((s) => {
+              const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[s.icon] || Icons.Award;
               return (
                 <div key={s.label} className="group cursor-default transition-transform duration-300 hover:-translate-y-1">
                   <Icon size={16} color={GOLD} className="mb-1.5" />

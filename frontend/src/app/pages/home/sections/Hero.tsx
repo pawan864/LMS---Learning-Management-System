@@ -1,20 +1,17 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { ArrowRight, Play, CheckCircle2 } from "lucide-react";
 import { useTheme, GOLD, NAVY } from "../../../lib/theme";
-import { STATS } from "../data";
-
-const HERO_IMAGES = [
-  "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=900&q=70&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=900&q=70&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=900&q=70&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=900&q=70&auto=format&fit=crop",
-];
-
-// duplicate first image at the end so the strip can slide seamlessly into a "loop"
-const SLIDES = [...HERO_IMAGES, HERO_IMAGES[0]];
+import { resolveResultImage, useHomeCms } from "../cms";
 
 export function Hero({ onRegister, onExplore }: { onRegister: () => void; onExplore: () => void }) {
   const { t } = useTheme();
+  const { cms } = useHomeCms();
+  const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const hero = cms.hero;
+  const heroImages = (hero.slides.length > 0 ? hero.slides : ["https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=900&q=70&auto=format&fit=crop"])
+    .map((s) => resolveResultImage(s, apiBase));
+  const SLIDES = [...heroImages, heroImages[0]];
+
   const [slideIdx, setSlideIdx] = useState(0);
   const [withTransition, setWithTransition] = useState(true);
 
@@ -25,7 +22,7 @@ export function Hero({ onRegister, onExplore }: { onRegister: () => void; onExpl
 
   // when we land on the duplicated last slide, snap back to real index 0 instantly (no animation)
   useEffect(() => {
-    if (slideIdx === SLIDES.length - 1) {
+    if (slideIdx >= SLIDES.length - 1) {
       const timeout = setTimeout(() => {
         setWithTransition(false);
         setSlideIdx(0);
@@ -34,16 +31,16 @@ export function Hero({ onRegister, onExplore }: { onRegister: () => void; onExpl
     } else {
       setWithTransition(true);
     }
-  }, [slideIdx]);
+  }, [slideIdx, SLIDES.length]);
 
-  const dotIdx = slideIdx % HERO_IMAGES.length;
+  const dotIdx = slideIdx % heroImages.length;
 
   return (
     <section id="top" className="relative overflow-hidden" style={{ background: NAVY }}>
       <div
         className="absolute inset-0 opacity-25"
         style={{
-          backgroundImage: "url(https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1600&q=60&auto=format&fit=crop)",
+          backgroundImage: `url(${resolveResultImage(hero.bgImage, apiBase)})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
@@ -54,13 +51,13 @@ export function Hero({ onRegister, onExplore }: { onRegister: () => void; onExpl
         <div className="grid lg:grid-cols-2 gap-10 items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-bold uppercase tracking-wide mb-5 transition-transform duration-300 hover:scale-105" style={{ background: "rgba(232,163,61,0.15)", color: GOLD, border: `1px solid ${GOLD}40` }}>
-              <CheckCircle2 size={12} /> Admissions Open · 2026–27 Batches
+              <CheckCircle2 size={12} /> {hero.badge}
             </span>
             <h1 className="font-black leading-[1.05] mb-5" style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: "clamp(36px, 5.5vw, 60px)", color: "#fff" }}>
-              India's Most Focused<br />Exam Prep Platform
+              {hero.titleLine1}<br />{hero.titleLine2}
             </h1>
             <p className="text-white/65 text-[15.5px] sm:text-base leading-relaxed mb-8 max-w-lg">
-              Live classes, mock tests, deep analytics and 24×7 doubt resolution for JEE, NEET, CUET, GATE and Government exams — all on one platform.
+              {hero.subtitle}
             </p>
             <div className="flex flex-wrap items-center gap-3 mb-10">
               <button
@@ -69,7 +66,7 @@ export function Hero({ onRegister, onExplore }: { onRegister: () => void; onExpl
                 style={{ background: GOLD, color: NAVY }}
               >
                 <span className="relative z-10 flex items-center gap-2 transition-transform duration-300 group-hover/btn:translate-x-0.5">
-                  Start Free Trial <ArrowRight size={15} className="transition-transform duration-300 group-hover/btn:translate-x-1" />
+                  {hero.primaryBtn} <ArrowRight size={15} className="transition-transform duration-300 group-hover/btn:translate-x-1" />
                 </span>
               </button>
               <button
@@ -77,11 +74,11 @@ export function Hero({ onRegister, onExplore }: { onRegister: () => void; onExpl
                 className="flex items-center gap-2 px-6 py-3 rounded-sm text-sm font-bold text-white transition-all duration-300 hover:bg-white/10 hover:scale-[1.03] cursor-pointer"
                 style={{ border: "1px solid rgba(255,255,255,0.3)" }}
               >
-                <Play size={14} /> Explore Programs
+                <Play size={14} /> {hero.secondaryBtn}
               </button>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {STATS.map((s) => (
+              {hero.stats.map((s) => (
                 <div key={s.label} className="group cursor-default transition-transform duration-300 hover:-translate-y-1">
                   <div className="font-black transition-colors duration-300" style={{ fontFamily: "'JetBrains Mono', monospace", color: GOLD, fontSize: 23 }}>
                     {s.value}
@@ -114,7 +111,7 @@ export function Hero({ onRegister, onExplore }: { onRegister: () => void; onExpl
               </div>
 
               <div className="absolute bottom-4 right-4 flex gap-1.5 z-10">
-                {HERO_IMAGES.map((_, i) => (
+                {heroImages.map((_, i) => (
                   <button
                     key={i}
                     onClick={() => { setWithTransition(true); setSlideIdx(i); }}

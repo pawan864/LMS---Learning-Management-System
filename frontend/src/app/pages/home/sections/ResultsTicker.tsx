@@ -1,10 +1,12 @@
 import { Trophy } from "lucide-react";
 import { useTheme, GOLD } from "../../../lib/theme";
-import { TOPPERS } from "../data";
+import { useHomeCms } from "../cms";
 
 export function ResultsTicker() {
   const { t, isDark } = useTheme();
-  const loop = [...TOPPERS, ...TOPPERS];
+  const { cms } = useHomeCms();
+  if (cms.ticker.visible === false || cms.ticker.items.length === 0) return null;
+  const loop = [...cms.ticker.items, ...cms.ticker.items];
   const bg = isDark ? "#FFFFFF" : t.bgCard;
 
   function goToResults() {

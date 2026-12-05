@@ -9,7 +9,7 @@ import {
   AExamsResults, ACertificateManagement, AAnnouncements, ACommunicationManagement,
   AGrievance, AFeedbackSurvey, AFees, APaymentSubscription, AEventManagement,
   ALibraryManagement, AAnalytics, AReports, AAuditLog, APortalManagement,
-  ASystemAdministration, ASettings,
+  AHomepageEditor, ASystemAdministration, ASettings,
 } from "../pages/admin";
 
 export function AdminPortal() {
@@ -58,7 +58,8 @@ export function AdminPortal() {
     analytics: <AAnalytics />,
     reports: <AReports />,
     auditLog: <AAuditLog />,
-    portalManagement: <APortalManagement />,
+    portalManagement: <APortalManagement onOpenHomepageCms={() => setPage("homepageEditor")} />,
+    homepageEditor: <AHomepageEditor />,
     systemAdministration: <ASystemAdministration />,
     settings: <ASettings />,
   };

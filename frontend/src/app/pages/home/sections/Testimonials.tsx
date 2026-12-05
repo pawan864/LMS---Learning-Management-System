@@ -1,26 +1,30 @@
 import { useState } from "react";
 import { Quote } from "lucide-react";
-import { useTheme, GOLD, NAVY } from "../../../lib/theme";
-import { TESTIMONIALS } from "../data";
+import { GOLD, NAVY } from "../../../lib/theme";
+import { resolveResultImage, useHomeCms } from "../cms";
 
 export function Testimonials() {
-  const { t } = useTheme();
+  const { cms } = useHomeCms();
   const [isPaused, setIsPaused] = useState(false);
+  const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+  const testi = cms.testimonials;
+  if (testi.visible === false || testi.items.length === 0) return null;
 
   // duplicate the list so the marquee loops seamlessly
-  const loopItems = [...TESTIMONIALS, ...TESTIMONIALS];
+  const loopItems = [...testi.items, ...testi.items];
 
   return (
     <section id="testimonials" className="py-16 sm:py-20 overflow-hidden" style={{ background: NAVY }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center">
         <span className="text-[12px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-          Success Stories
+          {testi.eyebrow}
         </span>
         <h2
           className="font-black mt-2 mb-10"
           style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: "clamp(28px, 4vw, 40px)", color: "#fff" }}
         >
-          Real Students, Real Results
+          {testi.heading}
         </h2>
       </div>
 
@@ -42,7 +46,7 @@ export function Testimonials() {
         >
           {loopItems.map((item, i) => (
             <div
-              key={i}
+              key={`${item.id || item.name}-${i}`}
               className="shrink-0 w-[300px] sm:w-[360px] rounded-sm p-6 sm:p-7 text-left transition-transform duration-300 hover:-translate-y-1 cursor-default"
               style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}
             >
@@ -52,7 +56,7 @@ export function Testimonials() {
               </p>
               <div className="flex items-center gap-3">
                 <img
-                  src={`https://images.unsplash.com/${item.img}?w=100&h=100&fit=crop&auto=format`}
+                  src={resolveResultImage(item.img, apiBase)}
                   alt={item.name}
                   className="w-11 h-11 rounded-full object-cover"
                   style={{ border: `2px solid ${GOLD}` }}

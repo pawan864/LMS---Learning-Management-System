@@ -1,20 +1,15 @@
 import { useState } from "react";
-import { Mail, Phone, MapPin, Send, Linkedin, Instagram, Youtube, Twitter, ShieldCheck, Award, Users } from "lucide-react";
+import { Mail, Phone, MapPin, Send, Linkedin, Instagram, Youtube, Twitter, ShieldCheck, Award, Users, Globe } from "lucide-react";
 import { GOLD, NAVY } from "../../../lib/theme";
 import { useToast } from "../../../lib/toast";
+import { useHomeCms } from "../cms";
 
-const COLUMNS = [
-  { title: "Programs", items: ["JEE Main + Advanced", "NEET UG", "CUET UG", "GATE", "Government Exams"] },
-  { title: "Company", items: ["About Us", "Our Faculty", "Careers", "Results", "Contact"] },
-  { title: "Support", items: ["Help Center", "Fee Structure", "Scholarship Test", "Refund Policy", "Terms of Service"] },
-];
-
-const SOCIALS = [
-  { Icon: Instagram, href: "#" },
-  { Icon: Youtube, href: "#" },
-  { Icon: Linkedin, href: "#" },
-  { Icon: Twitter, href: "#" },
-];
+const SOCIAL_ICON_MAP = {
+  Instagram,
+  YouTube: Youtube,
+  LinkedIn: Linkedin,
+  Twitter,
+} as const;
 
 const TRUST_STRIP = [
   { Icon: Users, label: "2.5L+ Students Enrolled" },
@@ -24,7 +19,10 @@ const TRUST_STRIP = [
 
 export function Footer() {
   const notify = useToast();
+  const { cms } = useHomeCms();
   const [email, setEmail] = useState("");
+  const footer = cms.footer;
+  if (footer.visible === false) return null;
 
   function subscribe(e: React.FormEvent) {
     e.preventDefault();
@@ -56,29 +54,29 @@ export function Footer() {
         <div className="lg:col-span-2">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-10 h-10 rounded flex items-center justify-center font-black text-white text-base" style={{ background: GOLD, fontFamily: "'Barlow Condensed', sans-serif" }}>
-              GCW
+              {cms.navbar.brandShort || "GCW"}
             </div>
             <span className="font-black text-white text-lg" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>
-              GenZ Career Wing
+              {cms.navbar.brandName || "GenZ Career Wing"}
             </span>
           </div>
 
           <p className="text-white/55 text-[14px] leading-relaxed mb-5 max-w-xs">
-            India's most focused exam prep platform for JEE, NEET, CUET, GATE and Government exams — built by IITians and AIIMS alumni.
+            {footer.description}
           </p>
 
           <div className="space-y-2.5 mb-6">
-            <a href="mailto:support@gcw.in" className="flex items-center gap-2 text-white/60 text-[14px] hover:text-white transition-colors">
+            <a href={`mailto:${footer.email}`} className="flex items-center gap-2 text-white/60 text-[14px] hover:text-white transition-colors">
               <Mail size={15} />
-              <span>support@gcw.in</span>
+              <span>{footer.email}</span>
             </a>
-            <a href="tel:+919876543210" className="flex items-center gap-2 text-white/60 text-[14px] hover:text-white transition-colors">
+            <a href={`tel:${footer.phone.replace(/\s+/g, "")}`} className="flex items-center gap-2 text-white/60 text-[14px] hover:text-white transition-colors">
               <Phone size={15} />
-              <span>+91 98765 43210</span>
+              <span>{footer.phone}</span>
             </a>
             <div className="flex items-center gap-2 text-white/60 text-[14px]">
               <MapPin size={15} />
-              <span>Sector 62, Noida, UP — 201301</span>
+              <span>{footer.address}</span>
             </div>
           </div>
 
@@ -101,10 +99,17 @@ export function Footer() {
           </form>
 
           <div className="flex gap-3">
-            {SOCIALS.map((social, i) => {
-              const Icon = social.Icon;
+            {footer.socials.map((social, i) => {
+              const Icon = SOCIAL_ICON_MAP[social.platform as keyof typeof SOCIAL_ICON_MAP] || Globe;
               return (
-                <a key={i} href={social.href} className="w-9 h-9 rounded-full flex items-center justify-center text-white/60 hover:text-white transition-colors" style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}>
+                <a
+                  key={`${social.platform}-${i}`}
+                  href={social.href || "#"}
+                  target={social.href && social.href !== "#" ? "_blank" : undefined}
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-white/60 hover:text-white transition-colors"
+                  style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}
+                >
                   <Icon size={16} />
                 </a>
               );
@@ -112,16 +117,21 @@ export function Footer() {
           </div>
         </div>
 
-        {COLUMNS.map((col) => (
+        {footer.columns.map((col) => (
           <div key={col.title}>
             <div className="text-white text-[13.5px] font-bold uppercase tracking-wider mb-4">
               {col.title}
             </div>
             <ul className="space-y-3">
               {col.items.map((it) => (
-                <li key={it}>
-                  <a href="#" className="text-white/55 text-[14px] hover:text-white transition-colors">
-                    {it}
+                <li key={it.label}>
+                  <a
+                    href={it.href || "#"}
+                    target={/^https?:\/\//i.test(it.href || "") ? "_blank" : undefined}
+                    rel="noopener noreferrer"
+                    className="text-white/55 text-[14px] hover:text-white transition-colors"
+                  >
+                    {it.label}
                   </a>
                 </li>
               ))}
@@ -132,7 +142,7 @@ export function Footer() {
 
       <div className="border-t" style={{ borderColor: "rgba(255,255,255,0.08)" }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span className="text-white/40 text-[12.5px]">© 2026 GenZ Career Wing Pvt. Ltd. All rights reserved.</span>
+          <span className="text-white/40 text-[12.5px]">{footer.copyright}</span>
           <div className="flex flex-wrap justify-center gap-4 text-white/40 text-[12.5px]">
             <a href="#" className="hover:text-white/70 transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-white/70 transition-colors">Terms</a>

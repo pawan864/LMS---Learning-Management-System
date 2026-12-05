@@ -1,33 +1,37 @@
 import * as Icons from "lucide-react";
 import { useTheme, GOLD } from "../../../lib/theme";
-import { FEATURES } from "../data";
+import { useHomeCms } from "../cms";
 
 export function Features() {
   const { t } = useTheme();
+  const { cms } = useHomeCms();
+  const feat = cms.features;
+  if (feat.visible === false) return null;
+
   return (
     <section id="features" className="py-16 sm:py-20" style={{ background: t.bgCard, borderTop: `1px solid ${t.border}`, borderBottom: `1px solid ${t.border}` }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <span className="text-[12px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-            Why GenZ Career Wing
+            {feat.eyebrow}
           </span>
           <h2
             className="font-black mt-2 mb-3"
             style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: "clamp(28px, 4vw, 40px)", color: t.textPrimary }}
           >
-            Everything You Need, One Platform
+            {feat.heading}
           </h2>
           <p className="text-[14.5px] leading-relaxed" style={{ color: t.textSecondary }}>
-            A complete ecosystem built around your exam — not just video lectures.
+            {feat.subtitle}
           </p>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {FEATURES.map((f, idx) => {
-            const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[f.icon];
+          {feat.items.map((f, idx) => {
+            const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[f.icon] || Icons.Sparkles;
             return (
               <div
-                key={f.title}
+                key={f.id || f.title}
                 className="group relative flex gap-4 p-5 rounded-sm transition-all duration-300 hover:-translate-y-1 cursor-default"
                 style={{ background: t.bgPage, border: `1px solid ${t.border}` }}
               >

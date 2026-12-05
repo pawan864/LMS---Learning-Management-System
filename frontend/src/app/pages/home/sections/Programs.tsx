@@ -1,31 +1,35 @@
 import { ArrowRight, Users } from "lucide-react";
-import { useTheme, GOLD, NAVY } from "../../../lib/theme";
-import { PROGRAMS } from "../data";
+import { useTheme, GOLD } from "../../../lib/theme";
+import { useHomeCms } from "../cms";
 
 export function Programs({ onEnroll }: { onEnroll: (programName: string) => void }) {
   const { t } = useTheme();
+  const { cms } = useHomeCms();
+  const sec = cms.programs;
+  if (sec.visible === false) return null;
+
   return (
     <section id="programs" className="py-16 sm:py-20" style={{ background: t.bgPage }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="text-[12px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-            Choose Your Path
+            {sec.eyebrow}
           </span>
           <h2
             className="font-black mt-2 mb-3"
             style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: "clamp(28px, 4vw, 40px)", color: t.textPrimary }}
           >
-            Programs Built Around Your Exam
+            {sec.heading}
           </h2>
           <p className="text-[14.5px] leading-relaxed" style={{ color: t.textSecondary }}>
-            Every track comes with live classes, full-length mocks, and faculty mentorship tailored to that exact exam pattern.
+            {sec.subtitle}
           </p>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {PROGRAMS.map((p) => (
+          {sec.items.map((p) => (
             <div
-              key={p.id}
+              key={p.id || p.name}
               className="group relative rounded-sm p-5 transition-all duration-300 hover:-translate-y-1.5 cursor-pointer"
               style={{ background: t.bgCard, border: `1px solid ${t.border}`, boxShadow: "0 0 0 rgba(0,0,0,0)" }}
               onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.boxShadow = `0 12px 28px -8px ${p.color}33`; (e.currentTarget as HTMLDivElement).style.borderColor = p.color; }}
@@ -59,7 +63,13 @@ export function Programs({ onEnroll }: { onEnroll: (programName: string) => void
               </p>
 
               <button
-                onClick={() => onEnroll(p.name)}
+                onClick={() => {
+                  if (p.linkUrl && /^https?:\/\//i.test(p.linkUrl.trim())) {
+                    window.open(p.linkUrl.trim(), "_blank", "noopener,noreferrer");
+                  } else {
+                    onEnroll(p.name);
+                  }
+                }}
                 className="group/btn relative w-full overflow-hidden flex items-center justify-center gap-1.5 py-2.5 rounded-sm text-[13px] font-bold cursor-pointer"
                 style={{ background: t.bgInput, color: t.textPrimary, border: `1px solid ${t.borderStrong}` }}
               >

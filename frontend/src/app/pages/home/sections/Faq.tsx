@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { Plus, Minus, MessageCircleQuestion } from "lucide-react";
 import { useTheme, GOLD } from "../../../lib/theme";
-import { FAQS } from "../data";
+import { useHomeCms } from "../cms";
 
 export function Faq() {
   const { t, isDark } = useTheme();
+  const { cms } = useHomeCms();
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+
+  const faq = cms.faq;
+  if (faq.visible === false) return null;
 
   const hoverFill = isDark ? "#1e3a5f" : `${GOLD}22`;
 
@@ -14,25 +18,25 @@ export function Faq() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-10">
           <span className="text-[12px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-            Got Questions?
+            {faq.eyebrow}
           </span>
           <h2
             className="font-black mt-2"
             style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: "clamp(28px, 4vw, 40px)", color: t.textPrimary }}
           >
-            Frequently Asked Questions
+            {faq.heading}
           </h2>
           <p className="text-[14.5px] mt-3" style={{ color: t.textSecondary }}>
-            Can't find what you're looking for? Reach out to our support team anytime.
+            {faq.subtitle}
           </p>
         </div>
 
         <div className="space-y-2.5">
-          {FAQS.map((f, i) => {
+          {faq.items.map((f, i) => {
             const isOpen = openIdx === i;
             return (
               <div
-                key={f.q}
+                key={f.id || f.q}
                 className="group/card relative overflow-hidden rounded-sm transition-all duration-300 cursor-pointer"
                 style={{
                   background: t.bgCard,
@@ -85,11 +89,12 @@ export function Faq() {
               <MessageCircleQuestion size={18} color={GOLD} />
             </div>
             <div className="text-left">
-              <div className="font-bold text-[14px]" style={{ color: t.textPrimary }}>Still have questions?</div>
-              <div className="text-[12.5px]" style={{ color: t.textSecondary }}>Our team typically replies within an hour.</div>
+              <div className="font-bold text-[14px]" style={{ color: t.textPrimary }}>{faq.supportTitle}</div>
+              <div className="text-[12.5px]" style={{ color: t.textSecondary }}>{faq.supportSubtitle}</div>
             </div>
           </div>
           <button
+            onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
             className="group/support relative overflow-hidden px-5 py-2.5 rounded-sm text-[13px] font-bold transition-all duration-300 hover:scale-[1.03] cursor-pointer shrink-0"
             style={{ background: GOLD, color: "#13213B" }}
           >
@@ -98,7 +103,7 @@ export function Faq() {
               style={{ background: "#1e3a5f" }}
             />
             <span className="relative z-10 transition-colors duration-300 group-hover/support:text-white">
-              Contact Support
+              {faq.supportBtn}
             </span>
           </button>
         </div>

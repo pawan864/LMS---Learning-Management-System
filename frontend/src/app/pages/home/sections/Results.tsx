@@ -1,44 +1,24 @@
-import { useEffect, useState } from "react";
-import { Trophy, Star, TrendingUp, Play, X, ExternalLink, Youtube } from "lucide-react";
+import { useState } from "react";
+import * as Icons from "lucide-react";
+import { Trophy, Play, X, ExternalLink, Youtube } from "lucide-react";
 import { useTheme, GOLD, NAVY } from "../../../lib/theme";
-import { api } from "../../../lib/api";
-import {
-  DEFAULT_RESULT_CARDS,
-  extractYouTubeId,
-  resolveResultImage,
-  type ResultCardItem,
-} from "../data";
+import { extractYouTubeId, resolveResultImage, type ResultCardItem } from "../data";
+import { useHomeCms } from "../cms";
 
 const EXAM_FILTERS = ["All", "JEE", "NEET", "CUET", "GATE"] as const;
 type ExamFilter = (typeof EXAM_FILTERS)[number];
 
-const RESULT_STATS = [
-  { icon: Trophy, value: "14", label: "NEET Top-100 Rankers" },
-  { icon: Star, value: "62", label: "JEE Advanced Qualifiers" },
-  { icon: TrendingUp, value: "94%", label: "Students Improved Rank" },
-];
-
 export function Results() {
   const { t } = useTheme();
+  const { cms } = useHomeCms();
   const [filter, setFilter] = useState<ExamFilter>("All");
-  const [cards, setCards] = useState<ResultCardItem[]>(DEFAULT_RESULT_CARDS);
   const [activeVideoCard, setActiveVideoCard] = useState<ResultCardItem | null>(null);
 
   const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const resSec = cms.results;
+  if (resSec.visible === false) return null;
 
-  useEffect(() => {
-    api
-      .get<{ cards: ResultCardItem[] | null }>("/api/portal-settings/public/home-results")
-      .then((res) => {
-        if (Array.isArray(res.data?.cards) && res.data.cards.length > 0) {
-          setCards(res.data.cards);
-        }
-      })
-      .catch(() => {
-        // Fallback silently to DEFAULT_RESULT_CARDS if backend is waking up
-      });
-  }, []);
-
+  const cards = resSec.cards;
   const visible =
     filter === "All"
       ? cards
@@ -63,16 +43,16 @@ export function Results() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto mb-8">
           <span className="text-[12px] font-bold uppercase tracking-widest" style={{ color: GOLD }}>
-            Real Outcomes
+            {resSec.eyebrow}
           </span>
           <h2
             className="font-black mt-2 mb-3"
             style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: "clamp(28px, 4vw, 40px)", color: t.textPrimary }}
           >
-            Our Students, Our Results
+            {resSec.heading}
           </h2>
           <p className="text-[14.5px] leading-relaxed" style={{ color: t.textSecondary }}>
-            From All India Ranks to board-topping scores — here's proof our method works, across every exam we teach.
+            {resSec.subtitle}
           </p>
         </div>
 
@@ -178,8 +158,8 @@ export function Results() {
 
         {/* Stats banner */}
         <div className="rounded-sm p-6 sm:p-8 grid sm:grid-cols-3 gap-6" style={{ background: NAVY }}>
-          {RESULT_STATS.map((s) => {
-            const Icon = s.icon;
+          {resSec.stats.map((s) => {
+            const Icon = (Icons as unknown as Record<string, Icons.LucideIcon>)[s.icon] || Trophy;
             return (
               <div key={s.label} className="flex items-center gap-4 group cursor-default">
                 <div
