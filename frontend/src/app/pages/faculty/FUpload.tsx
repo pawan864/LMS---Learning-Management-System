@@ -65,27 +65,28 @@ export function FUpload() {
   );
 
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [justUploaded, setJustUploaded] = useState(false);
   const [error, setError] = useState("");
 
   const { data: recent, loading, reload } = useLiveCollection<UploadedFile>("/api/uploads", "content:changed");
   const [hoveredRow, setHoveredRow] = useState<string | null>(null);
 
-  const MAX_SIZE = 50 * 1024 * 1024; // 50MB
+  const MAX_SIZE = 500 * 1024 * 1024; // 500 MB
 
   function handleFilePicked(file: File | null) {
     setError("");
     setJustUploaded(false);
     if (!file) return;
-    const allowed = ["pdf", "mp4", "docx", "doc"];
+    const blockedExts = ["exe", "bat", "cmd", "sh", "msi", "dll", "vbs", "ps1"];
     const ext = file.name.split(".").pop()?.toLowerCase() || "";
-    if (!allowed.includes(ext)) {
-      setError("Unsupported file type. Please upload PDF, MP4, or DOCX.");
+    if (blockedExts.includes(ext)) {
+      setError("Executable/script files are not allowed for security reasons.");
       setSelectedFile(null);
       return;
     }
     if (file.size > MAX_SIZE) {
-      setError("File exceeds the 50 MB limit.");
+      setError("File exceeds the 500 MB limit.");
       setSelectedFile(null);
       return;
     }
@@ -135,6 +136,7 @@ export function FUpload() {
     }
 
     setUploading(true);
+    setUploadProgress(0);
     setError("");
     
     try {
@@ -150,18 +152,36 @@ export function FUpload() {
 
       const apiBase = import.meta.env.VITE_API_URL || "http://localhost:5000";
       const token = localStorage.getItem("gcw_token") || sessionStorage.getItem("gcw_token");
-      const res = await fetch(`${apiBase}/api/uploads`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
+
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", `${apiBase}/api/uploads`);
+        if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+        xhr.upload.onprogress = (evt) => {
+          if (evt.lengthComputable) {
+            setUploadProgress(Math.round((evt.loaded / evt.total) * 100));
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve();
+          } else {
+            try {
+              const parsed = JSON.parse(xhr.responseText);
+              reject(new Error(parsed?.error || `Upload failed (${xhr.status})`));
+            } catch {
+              reject(new Error(`Upload failed (${xhr.status})`));
+            }
+          }
+        };
+        xhr.onerror = () => reject(new Error("Network error while uploading file."));
+        xhr.send(formData);
       });
-      if (!res.ok) throw new Error("Upload failed");
       
       setJustUploaded(true);
       setSelectedFile(null);
       setChapter("");
+      setUploadProgress(0);
       if (fileInputRef.current) fileInputRef.current.value = "";
       setTimeout(() => setJustUploaded(false), 3000);
       reload();
@@ -302,7 +322,7 @@ export function FUpload() {
         <input
           ref={fileInputRef}
           type="file"
-          accept=".pdf,.mp4,.docx,.doc"
+          accept=".pdf,.mp4,.mkv,.webm,.mov,.avi,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv,.zip,.rar,.png,.jpg,.jpeg,.webp"
           className="hidden"
           onChange={e => handleFilePicked(e.target.files?.[0] ?? null)}
         />
@@ -345,10 +365,25 @@ export function FUpload() {
               <div className="font-medium text-sm" style={{ color: t.textPrimary }}>
                 Drag & drop file here, or <span style={{ color: GOLD }}>browse</span>
               </div>
-              <div className="text-[11px] mt-1" style={{ color: t.textMuted }}>PDF, MP4, DOCX · Max 50 MB</div>
+              <div className="text-[11px] mt-1" style={{ color: t.textMuted }}>MP4, PDF, DOCX, PPTX, XLSX, ZIP, Images & All Docs · Max 500 MB (Stored in MongoDB)</div>
             </>
           )}
         </div>
+
+        {uploading && (
+          <div className="mt-3 space-y-1">
+            <div className="flex justify-between text-[11px] font-semibold" style={{ color: t.textSecondary }}>
+              <span>Uploading to MongoDB Database...</span>
+              <span>{uploadProgress}%</span>
+            </div>
+            <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: t.bgInput }}>
+              <div
+                className="h-full transition-all duration-150"
+                style={{ width: `${uploadProgress}%`, background: GOLD }}
+              />
+            </div>
+          </div>
+        )}
 
         {error && (
           <div className="mt-2 text-[12px] font-medium" style={{ color: LIVE_RED }}>

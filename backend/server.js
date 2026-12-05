@@ -112,4 +112,6 @@ io.on("connection", (socket) => {
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 
 const PORT = process.env.PORT || 5000;
+server.requestTimeout = 15 * 60 * 1000;
+server.headersTimeout = 60 * 1000;
 server.listen(PORT, () => console.log(`[server] running on http://localhost:${PORT}`));
