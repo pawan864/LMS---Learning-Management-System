@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { ReactNode } from "react";
-import { useTheme, LIVE_RED } from "../lib/theme";
+import { useTheme, GOLD, NAVY, LIVE_RED } from "../lib/theme";
 import { useAuth } from "../lib/auth";
 import { Header, Sidebar, FACULTY_NAV } from "../components/layout";
 import {
@@ -90,9 +90,31 @@ export function FacultyPortal() {
         />
         <main className="flex-1 overflow-auto p-3 sm:p-4">
           <div className="mb-3 rounded-sm px-4 py-2 flex items-center justify-between" style={{ background: t.bgCard, border: `1px solid ${t.border}` }}>
-            <div className="text-[12px]" style={{ color: t.textSecondary }}>Faculty Portal — <strong>{user?.name ?? "Faculty"}</strong> · Physics · JEE Batches A & B</div>
-            <span className="text-[11px] font-bold px-2.5 py-1 rounded" style={{ background: "#FEF2F2", color: LIVE_RED }}>2 Classes Today</span>
+            <div className="text-[12px]" style={{ color: t.textSecondary }}>
+              Faculty Portal — <strong>{user?.name ?? "Faculty"}</strong>
+              {user?.subject && user.subject !== "Unassigned" ? ` · ${user.subject}` : ""}
+              {user?.assignedBatches && user.assignedBatches.length > 0 ? ` · ${user.assignedBatches.join(", ")}` : ""}
+            </div>
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded" style={{ background: "#FEF2F2", color: LIVE_RED }}>Live Workspace</span>
           </div>
+          {user?.mustChangePassword && page !== "profile" && page !== "authentication" && (
+            <div
+              className="mb-3 rounded-sm px-4 py-2.5 flex flex-wrap items-center justify-between gap-2"
+              style={{ background: `${GOLD}18`, border: `1px solid ${GOLD}` }}
+            >
+              <div className="text-[12px]" style={{ color: t.textPrimary }}>
+                <strong>Action recommended:</strong> Your initial password was set by Admin. You can update it to your own password anytime.
+              </div>
+              <button
+                type="button"
+                onClick={() => setPage("profile")}
+                className="px-3 py-1 rounded-sm text-[11px] font-bold cursor-pointer"
+                style={{ background: GOLD, color: NAVY }}
+              >
+                Change Password
+              </button>
+            </div>
+          )}
           {pages[page] ?? comingSoon}
         </main>
       </div>

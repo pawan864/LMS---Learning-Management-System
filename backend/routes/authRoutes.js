@@ -26,6 +26,24 @@ function maskEmail(email) {
   return `${visible}${"*".repeat(Math.max(2, local.length - 2))}@${domain}`;
 }
 
+function serializeAuthUser(user) {
+  return {
+    id: user._id,
+    displayId: user.displayId,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    subject: user.subject || "Unassigned",
+    qualification: user.qualification || "",
+    experience: user.experience || "",
+    assignedBatches: Array.isArray(user.assignedBatches) ? user.assignedBatches : [],
+    mustChangePassword: Boolean(user.mustChangePassword),
+    blockType: user.blockType,
+    blockReason: user.blockReason,
+    blockUntil: user.blockUntil,
+  };
+}
+
 // Generates a unique random 5-digit ID (10000–99999) and checks it against
 // the DB, retrying a handful of times on the (very unlikely) collision.
 async function generateUniqueDisplayId() {
@@ -144,16 +162,7 @@ router.post("/login-verify-otp", async (req, res) => {
 
     res.json({
       token,
-      user: {
-        id: user._id,
-        displayId: user.displayId,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        blockType: user.blockType,
-        blockReason: user.blockReason,
-        blockUntil: user.blockUntil,
-      },
+      user: serializeAuthUser(user),
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -185,16 +194,7 @@ router.post("/login", async (req, res) => {
 
     res.json({
       token,
-      user: {
-        id: user._id,
-        displayId: user.displayId,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        blockType: user.blockType,
-        blockReason: user.blockReason,
-        blockUntil: user.blockUntil
-      },
+      user: serializeAuthUser(user),
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -209,16 +209,7 @@ router.get("/me", async (req, res) => {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(payload.id);
     if (!user) return res.status(404).json({ error: "User not found" });
-    res.json({
-      id: user._id,
-      displayId: user.displayId,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      blockType: user.blockType,
-      blockReason: user.blockReason,
-      blockUntil: user.blockUntil
-    });
+    res.json(serializeAuthUser(user));
   } catch (err) {
     res.status(401).json({ error: "Invalid token" });
   }
@@ -231,14 +222,15 @@ router.post("/change-password", async (req, res) => {
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     const { currentPassword, newPassword } = req.body;
-    if (!currentPassword || !newPassword || String(newPassword).length < 8) {
-      return res.status(400).json({ error: "Current password and a new password (min 8 chars) are required" });
+    if (!currentPassword || !newPassword || String(newPassword).length < 6) {
+      return res.status(400).json({ error: "Current password and a new password (min 6 chars) are required" });
     }
     const user = await User.findById(payload.id);
     if (!user) return res.status(404).json({ error: "User not found" });
     const ok = await bcrypt.compare(currentPassword, user.passwordHash);
     if (!ok) return res.status(401).json({ error: "Current password is incorrect" });
     user.passwordHash = await bcrypt.hash(newPassword, 10);
+    user.mustChangePassword = false;
     await user.save();
     res.json({ ok: true, message: "Password updated successfully" });
   } catch (err) {

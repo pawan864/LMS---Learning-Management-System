@@ -12,7 +12,7 @@ import { useLiveCollection } from "../../lib/useLiveCollection";
 
 export function PortalAuthPanel() {
   const { t } = useTheme();
-  const { user, logout } = useAuth();
+  const { user, login, logout } = useAuth();
   const notify = useToast();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -24,8 +24,8 @@ export function PortalAuthPanel() {
 
   async function handleChangePassword(e: React.FormEvent) {
     e.preventDefault();
-    if (!currentPassword || newPassword.length < 8) {
-      notify("New password must be at least 8 characters.");
+    if (!currentPassword || newPassword.length < 6) {
+      notify("New password must be at least 6 characters.");
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -35,6 +35,7 @@ export function PortalAuthPanel() {
     setSaving(true);
     try {
       await api.post("/api/auth/change-password", { currentPassword, newPassword });
+      if (user) login({ ...user, mustChangePassword: false });
       notify("Password updated successfully.");
       setCurrentPassword("");
       setNewPassword("");
@@ -94,7 +95,7 @@ export function PortalAuthPanel() {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold uppercase mb-1" style={{ color: t.textMuted }}>New Password (min 8 chars)</label>
+              <label className="block text-[11px] font-bold uppercase mb-1" style={{ color: t.textMuted }}>New Password (min 6 chars)</label>
               <input
                 type="password"
                 value={newPassword}

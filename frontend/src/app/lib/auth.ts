@@ -5,6 +5,7 @@ import { TOKEN_KEY } from "./api";
 export type Role = "student" | "faculty" | "admin";
 export interface AuthUser { 
   name: string; role: Role; uid: string; email: string; subject?: string; batch?: string;
+  qualification?: string; experience?: string; assignedBatches?: string[]; mustChangePassword?: boolean;
   blockType?: "None" | "Dashboard" | "Attendance"; blockReason?: string; blockUntil?: string;
 }
 
@@ -20,6 +21,11 @@ export interface BackendUser {
   name: string;
   email: string;
   role: Role;
+  subject?: string;
+  qualification?: string;
+  experience?: string;
+  assignedBatches?: string[];
+  mustChangePassword?: boolean;
   blockType?: "None" | "Dashboard" | "Attendance";
   blockReason?: string;
   blockUntil?: string;
@@ -37,7 +43,11 @@ export function toAuthUser(u: BackendUser, extra?: { batch?: string; subject?: s
     uid: `${prefix}${u.displayId}`,
     email: u.email,
     batch: extra?.batch,
-    subject: extra?.subject,
+    subject: extra?.subject ?? u.subject,
+    qualification: u.qualification,
+    experience: u.experience,
+    assignedBatches: u.assignedBatches,
+    mustChangePassword: u.mustChangePassword,
     blockType: u.blockType,
     blockReason: u.blockReason,
     blockUntil: u.blockUntil,

@@ -30,6 +30,7 @@ function mapFaculty(f) {
     qualification: f.qualification || "",
     experience: f.experience || "",
     notes: f.notes || "",
+    mustChangePassword: Boolean(f.mustChangePassword),
     status: f.status || "Active",
     blockType: f.blockType || "None",
     blockReason: f.blockReason || "",
@@ -175,7 +176,11 @@ export default function facultyRoutes(io) {
       const existingEmail = await User.findOne({ email: normalizedEmail });
       if (existingEmail) return res.status(409).json({ error: "Email already registered" });
 
-      const passwordHash = await bcrypt.hash(password?.trim() || "faculty@123", 10);
+      const rawPassword = typeof password === "string" ? password.trim() : "";
+      if (rawPassword && rawPassword.length < 6) {
+        return res.status(400).json({ error: "Password must be at least 6 characters" });
+      }
+      const passwordHash = await bcrypt.hash(rawPassword || "faculty@123", 10);
       const batchList = Array.isArray(assignedBatches)
         ? assignedBatches.map((b) => String(b).trim()).filter(Boolean)
         : [];
@@ -194,6 +199,7 @@ export default function facultyRoutes(io) {
         qualification: qualification || "",
         experience: experience || "",
         notes: notes || "",
+        mustChangePassword: req.body.mustChangePassword !== undefined ? Boolean(req.body.mustChangePassword) : true,
         status: status || "Active",
       });
 
@@ -221,8 +227,12 @@ export default function facultyRoutes(io) {
       delete updates.uid;
       delete updates.displayId;
 
-      if (typeof updates.password === "string" && updates.password.trim().length >= 6) {
+      if (typeof updates.password === "string" && updates.password.trim().length > 0) {
+        if (updates.password.trim().length < 6) {
+          return res.status(400).json({ error: "Password must be at least 6 characters" });
+        }
         updates.passwordHash = await bcrypt.hash(updates.password.trim(), 10);
+        updates.mustChangePassword = true;
       }
       delete updates.password;
 

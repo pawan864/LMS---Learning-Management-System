@@ -20,6 +20,7 @@ const userSchema = new mongoose.Schema(
     qualification: { type: String, default: "" },
     experience: { type: String, default: "" },
     notes: { type: String, default: "" },
+    mustChangePassword: { type: Boolean, default: false },
     feeStatus: { type: String, enum: ["Paid", "Partial", "Pending"], default: "Pending" },
     status: { type: String, enum: ["Active", "Inactive"], default: "Active" },
     blockType: { type: String, enum: ["None", "Dashboard", "Attendance"], default: "None" },

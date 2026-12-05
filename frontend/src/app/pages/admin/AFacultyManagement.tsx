@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Search, Plus, Users, UserCheck, UserX, Ban, X, ArrowLeft, LayoutDashboard,
   Calendar, HelpCircle, BookOpen, FileText, UploadCloud, Send, CheckCircle2,
-  Trash2, Save, Radio, KeyRound, Eye, Edit3,
+  Trash2, Save, Radio, KeyRound, Eye, EyeOff, Edit3, Copy, RefreshCw,
 } from "lucide-react";
 import { Card, SectionHead, StatCard, ActionBtn } from "../../components/shared";
 import { useTheme, GOLD, NAVY, LIVE_RED } from "../../lib/theme";
@@ -183,6 +183,13 @@ export function AFacultyManagement() {
     status: "Active" as "Active" | "Inactive",
   });
   const [blockForm, setBlockForm] = useState({ type: "Dashboard", days: 7, reason: "" });
+  const [showAddPwd, setShowAddPwd] = useState(true);
+  const [createdCreds, setCreatedCreds] = useState<{
+    name: string;
+    uid: string;
+    email: string;
+    password: string;
+  } | null>(null);
 
   // Specific Faculty Dashboard state
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -285,11 +292,18 @@ export function AFacultyManagement() {
       notify("Faculty name is required.");
       return;
     }
+    const rawPwd = form.password.trim();
+    if (rawPwd && rawPwd.length < 6) {
+      notify("Initial password must be at least 6 characters.");
+      return;
+    }
+    const finalPwd = rawPwd || "faculty@123";
     try {
       const created = await api.post<FacultyMember>("/api/faculty", {
         name: form.name.trim(),
         email: form.email.trim() || undefined,
-        password: form.password.trim() || undefined,
+        password: finalPwd,
+        mustChangePassword: true,
         subject: form.subject.trim() || "Unassigned",
         contact: form.contact.trim(),
         assignedBatches: form.assignedBatches
@@ -300,6 +314,12 @@ export function AFacultyManagement() {
         experience: form.experience.trim(),
         notes: form.notes.trim(),
         status: form.status,
+      });
+      setCreatedCreds({
+        name: created.data.name,
+        uid: created.data.uid,
+        email: created.data.email,
+        password: finalPwd,
       });
       notify(`Faculty added: ${created.data.name} (${created.data.uid})`);
       setAddOpen(false);
@@ -1664,16 +1684,44 @@ export function AFacultyManagement() {
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold block mb-1" style={{ color: t.textSecondary }}>
-                Initial Login Password (defaults to faculty@123)
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[11px] font-bold" style={{ color: t.textSecondary }}>
+                  Set Initial Password (Faculty can change later)
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const rnd = `GCW@${Math.floor(1000 + Math.random() * 9000)}`;
+                      setForm({ ...form, password: rnd });
+                      setShowAddPwd(true);
+                    }}
+                    className="text-[10px] font-bold flex items-center gap-1 cursor-pointer hover:underline"
+                    style={{ color: GOLD }}
+                  >
+                    <RefreshCw size={10} /> Generate
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddPwd((s) => !s)}
+                    className="text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                    style={{ color: t.textMuted }}
+                  >
+                    {showAddPwd ? <EyeOff size={10} /> : <Eye size={10} />}
+                    {showAddPwd ? "Hide" : "Show"}
+                  </button>
+                </div>
+              </div>
               <input
-                type="password"
+                type={showAddPwd ? "text" : "password"}
                 value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="Min 6 characters"
+                placeholder="Min 6 chars (defaults to faculty@123 if blank)"
                 style={inputStyle}
               />
+              <p className="text-[10px] mt-1" style={{ color: t.textMuted }}>
+                Share this password with the faculty member — they can update it anytime from their Profile or Settings & Security page.
+              </p>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
@@ -1875,6 +1923,51 @@ export function AFacultyManagement() {
             </button>
           </form>
         </Modal>
+      )}
+
+      {/* CREATED CREDENTIALS BANNER */}
+      {createdCreds && (
+        <Card className="p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-bold mb-1" style={{ color: "#15803D" }}>
+                <CheckCircle2 size={14} /> Faculty Account Created — Share Login Details
+              </div>
+              <div className="text-xs flex flex-wrap gap-x-4 gap-y-1" style={{ color: t.textPrimary }}>
+                <span><strong>Name:</strong> {createdCreds.name}</span>
+                <span><strong>ID:</strong> <span className="font-mono">{createdCreds.uid}</span></span>
+                <span><strong>Email:</strong> {createdCreds.email}</span>
+                <span><strong>Initial Password:</strong> <span className="font-mono">{createdCreds.password}</span></span>
+              </div>
+              <div className="text-[11px] mt-1" style={{ color: t.textMuted }}>
+                The faculty member can change this password after logging in via their portal Profile or Settings & Security tab.
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const text = `Faculty Portal Credentials\nName: ${createdCreds.name}\nFaculty ID: ${createdCreds.uid}\nEmail: ${createdCreds.email}\nInitial Password: ${createdCreds.password}\n(You can change your password after logging in under Profile or Settings & Security.)`;
+                  navigator.clipboard?.writeText(text);
+                  notify("Faculty credentials copied to clipboard.");
+                }}
+                className="px-3 py-1.5 rounded-sm text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                style={{ background: GOLD, color: NAVY }}
+              >
+                <Copy size={12} /> Copy Credentials
+              </button>
+              <button
+                type="button"
+                onClick={() => setCreatedCreds(null)}
+                className="p-1.5 rounded-sm cursor-pointer"
+                style={{ color: t.textMuted }}
+                title="Dismiss"
+              >
+                <X size={14} />
+              </button>
+            </div>
+          </div>
+        </Card>
       )}
 
       {/* STATS */}
