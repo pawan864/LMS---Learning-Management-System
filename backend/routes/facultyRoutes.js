@@ -59,6 +59,107 @@ export default function facultyRoutes(io) {
     res.json(faculty.map(mapFaculty));
   });
 
+  // GET /api/faculty/me/profile  (logged-in faculty's live profile & real-time teaching stats)
+  router.get("/me/profile", requireRole("faculty", "admin"), async (req, res) => {
+    try {
+      const f = await User.findById(req.user.id);
+      if (!f) return res.status(404).json({ error: "User not found" });
+
+      const mapped = mapFaculty(f);
+      const identifiers = [f.email, f.name].filter(Boolean);
+      const subjectMatch = f.subject && f.subject !== "Unassigned" ? f.subject : null;
+
+      const sessionQuery = subjectMatch
+        ? { $or: [{ faculty: { $in: identifiers } }, { subject: subjectMatch }] }
+        : { faculty: { $in: identifiers } };
+
+      const doubtResolvedQuery = subjectMatch
+        ? { status: "answered", $or: [{ repliedBy: { $in: identifiers } }, { subject: subjectMatch }] }
+        : { status: "answered", repliedBy: { $in: identifiers } };
+
+      const Content = mongoose.models.Content;
+
+      const [
+        totalStudents,
+        classesCount,
+        liveNowCount,
+        assignmentsCount,
+        doubtsResolved,
+        doubtsOpen,
+        uploadsCount,
+        allBatches,
+      ] = await Promise.all([
+        User.countDocuments({ role: "student" }),
+        Livesession.countDocuments(sessionQuery),
+        Livesession.countDocuments({ ...sessionQuery, status: "Live" }),
+        Assignment.countDocuments({ faculty: { $in: identifiers } }),
+        Doubt.countDocuments(doubtResolvedQuery),
+        Doubt.countDocuments(
+          subjectMatch ? { status: "pending", subject: subjectMatch } : { status: "pending" }
+        ),
+        Content ? Content.countDocuments({ faculty: { $in: identifiers } }) : Promise.resolve(0),
+        Batch.find({ $or: [{ faculty: { $in: identifiers } }, { name: { $in: mapped.assignedBatches } }] }),
+      ]);
+
+      const batchStudentsSum = allBatches.reduce((sum, b) => sum + (Number(b.students) || 0), 0);
+
+      res.json({
+        profile: mapped,
+        stats: {
+          activeBatches: mapped.assignedBatches.length || allBatches.length || mapped.batches,
+          studentsReached: batchStudentsSum > 0 ? batchStudentsSum : totalStudents,
+          classesCount,
+          liveNowCount,
+          assignmentsCount,
+          doubtsResolved,
+          doubtsOpen,
+          uploadsCount,
+        },
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // PUT /api/faculty/me/profile  (logged-in faculty updates own editable details)
+  router.put("/me/profile", requireRole("faculty", "admin"), async (req, res) => {
+    try {
+      const updates = {};
+      if (typeof req.body.name === "string" && req.body.name.trim()) {
+        updates.name = req.body.name.trim();
+      }
+      if (typeof req.body.subject === "string") {
+        updates.subject = req.body.subject.trim() || "Unassigned";
+      }
+      if (typeof req.body.contact === "string") {
+        updates.contact = req.body.contact.trim();
+      }
+      if (typeof req.body.qualification === "string") {
+        updates.qualification = req.body.qualification.trim();
+      }
+      if (typeof req.body.experience === "string") {
+        updates.experience = req.body.experience.trim();
+      }
+      if (Array.isArray(req.body.assignedBatches)) {
+        updates.assignedBatches = req.body.assignedBatches.map((b) => String(b).trim()).filter(Boolean);
+        updates.batchesCount = updates.assignedBatches.length;
+        updates.batch = updates.assignedBatches[0] || "";
+      }
+
+      const member = await User.findByIdAndUpdate(req.user.id, updates, {
+        new: true,
+        runValidators: true,
+      });
+      if (!member) return res.status(404).json({ error: "User not found" });
+
+      const mapped = mapFaculty(member);
+      io.emit("faculty:changed", { type: "updated", member: mapped });
+      res.json({ profile: mapped });
+    } catch (err) {
+      res.status(400).json({ error: err.message });
+    }
+  });
+
   // GET /api/faculty/:id/dashboard  (admin only — full view of one faculty member)
   router.get("/:id/dashboard", requireRole("admin"), async (req, res) => {
     try {
