@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useTheme, LIVE_RED } from "../lib/theme";
 import { Header, Sidebar, ADMIN_NAV } from "../components/layout";
 import {
-  ADashboard, AUsers, AStudentManagement, AEnrollmentManagement, ABatches,
+  ADashboard, AUsers, AStudentManagement, AFacultyManagement, AEnrollmentManagement, ABatches,
   ACourseManagement, AContent, AContentManagement, ARecruitment, AAttendance,
   ATimetable, ALiveClassManagement, AAssignmentManagement, AAssessmentManagement,
   AExamsResults, ACertificateManagement, AAnnouncements, ACommunicationManagement,
@@ -33,6 +33,7 @@ export function AdminPortal() {
     dashboard: <ADashboard />,
     users: <AUsers />,
     studentManagement: <AStudentManagement />,
+    facultyManagement: <AFacultyManagement />,
     enrollmentManagement: <AEnrollmentManagement />,
     batches: <ABatches />,
     courseManagement: <ACourseManagement />,

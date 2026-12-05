@@ -5,7 +5,7 @@ import {
   ClipboardCheck, BookMarked, FileStack, UserCheck, ListChecks, MessagesSquare, NotebookPen,
   Award, Receipt, CalendarDays, Star, Library, ServerCog,
   Lock, Compass, Layers, Activity, CalendarCheck, MessageCircle, Mail, Bell, Briefcase, Bot, LifeBuoy, ShieldCheck,
-  Database,
+  Database, UserCog,
 } from "lucide-react";
 
 export const STUDENT_NAV = [
@@ -73,6 +73,7 @@ export const ADMIN_NAV = [
   { id: "dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { id: "users", icon: Users, label: "User Mgmt" },
   { id: "studentManagement", icon: IdCard, label: "Student Management" },
+  { id: "facultyManagement", icon: UserCog, label: "Faculty Management" },
   { id: "enrollmentManagement", icon: UserCheck, label: "Enrollment Management" },
   { id: "batches", icon: GraduationCap, label: "Batches" },
   { id: "courseManagement", icon: BookMarked, label: "Course Management" },

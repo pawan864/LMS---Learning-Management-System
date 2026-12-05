@@ -1,6 +1,7 @@
 export { ADashboard } from "./ADashboard";
 export { AUsers } from "./AUsers";
 export { AStudentManagement } from "./AStudentManagement";
+export { AFacultyManagement } from "./AFacultyManagement";
 export { AEnrollmentManagement } from "./AEnrollmentManagement";
 export { ABatches } from "./ABatches";
 export { ACourseManagement } from "./ACourseManagement";

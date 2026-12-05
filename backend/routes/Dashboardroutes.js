@@ -74,16 +74,17 @@ export default function dashboardRoutes(io) {
   router.get("/faculty", requireRole("faculty"), async (req, res) => {
     try {
       const email = req.user.email;
+      const facultyIdentifiers = [email, req.user.name].filter(Boolean);
       
       const totalStudents = await User.countDocuments({ role: "student" });
-      const classesToday = await Livesession.countDocuments({ faculty: email, status: { $in: ["Scheduled", "Live"] } });
+      const classesToday = await Livesession.countDocuments({ faculty: { $in: facultyIdentifiers }, status: { $in: ["Scheduled", "Live"] } });
       const pendingGrades = await Assignmentsubmission.countDocuments({ grade: null });
       
       const { default: Doubt } = await import("../models/Doubt.js");
       const { default: Announcement } = await import("../models/Announcement.js");
       const openDoubts = await Doubt.countDocuments({ status: "pending" });
       const doubtsList = await Doubt.find({ status: "pending" }).sort({ createdAt: -1 }).limit(5);
-      const classesList = await Livesession.find({ faculty: email, status: { $in: ["Scheduled", "Live"] } }).sort({ createdAt: 1 }).limit(5);
+      const classesList = await Livesession.find({ faculty: { $in: facultyIdentifiers }, status: { $in: ["Scheduled", "Live"] } }).sort({ createdAt: 1 }).limit(5);
 
       const announcements = await Announcement.find({ audience: { $in: ["Faculty", "All"] } }).sort({ createdAt: -1 }).limit(3);
 
